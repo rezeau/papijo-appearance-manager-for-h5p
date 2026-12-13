@@ -3,7 +3,7 @@
 This is the complete development source for Papijo Appearance Manager for H5P.
 Production code, independent test fixtures, architecture/technical records and
 offline release tooling are maintained together. The installable plugin has its
-own smaller, independent 100-file policy.
+own smaller, independent 101-file policy.
 
 ## Prerequisites and tests
 
@@ -16,11 +16,11 @@ the tooling does not download dependencies or contact a network service.
 
 ```text
 python -B tests/release/test_tooling.py
-python -B tools/package_release.py audit --expect-version 0.2.0
+python -B tools/package_release.py audit --expect-version 0.3.3
 python -B tools/prepare_public_source.py
 ```
 
-These commands validate the 0.2.0 source and synthetic in-memory archives; they do not build
+These commands validate the 0.3.3 candidate source and synthetic in-memory archives; they do not build
 a real plugin ZIP. No WordPress bootstrap or database connection is involved.
 The public audit prints hashes and the complete proposed public file list.
 

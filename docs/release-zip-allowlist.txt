@@ -57,6 +57,7 @@ includes/Storage/Owned/class-state-schema.php
 includes/Storage/Owned/class-state-storage-admin.php
 includes/Storage/Owned/class-state-table.php
 includes/Storage/Owned/class-theme-store.php
+includes/Storage/class-database-eligibility.php
 includes/Storage/class-owned-wpdb.php
 includes/Storage/class-schema-migrations.php
 includes/Storage/class-schema.php

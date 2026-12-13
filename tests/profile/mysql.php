@@ -25,7 +25,7 @@ final class Profile_Barrier {
 final class Profile_Lost_Ack {
  private $db;private $changed=false;public function __construct($db){$this->db=$db;}public function __call($n,$a){return call_user_func_array(array($this->db,$n),$a);}public function __get($n){return $this->db->$n;}
  public function query($sql){$r=$this->db->query($sql);$this->changed=true;return $r;}
- public function thread_id(){return $this->db->thread_id()+($this->changed?1:0);}
+ public function session_token(){return $this->changed?null:$this->db->session_token();}
 }
 function factory($barrier=false,$readonly=false){return static function()use($barrier,$readonly){$db=new Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$db->suppress_errors(true);if($readonly){$db->query('SET SESSION transaction_read_only=1');}return array($barrier?new Profile_Barrier($db):$db,'pjh5pwp_pjh5pwp_profiles','pjh5pwp_usermeta');};}
 function start_worker($c,$root,$job){$p=proc_open(array(PHP_BINARY,'-n','-d','extension_dir='.ini_get('extension_dir'),'-d','extension=mysqli',__FILE__,'--worker'),array(0=>array('pipe','r'),1=>array('pipe','w'),2=>array('pipe','w')),$pipes);fwrite($pipes[0],json_encode(array('config'=>$c,'root'=>$root,'job'=>$job))."\n");fflush($pipes[0]);return array($p,$pipes);}

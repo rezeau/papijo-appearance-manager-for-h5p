@@ -1,5 +1,7 @@
 # Disposable ZIP installation test — plan only
 
+Current development lifecycle is superseded by [Phase 6B-1](phase-6b-1-lightweight-activation.md): activation and the Plugins landing page do not inspect or install storage. Explicit setup is available on the plugin administration page. The historical procedure/evidence below is preserved.
+
 > F8 addendum: stable **0.1.1** is prepared locally from the accepted beta.3
 > baseline. See [F8](stage-f8-release.md) and [current metadata](release-candidate.json).
 > F7's 3/3 beta.3 Firefox smoke tests are user-reported. No stable ZIP installation

@@ -1,6 +1,6 @@
 # Offline release tooling
 
-Current development: **0.3.2**, Papijo Appearance Manager for H5P; use `--expect-version 0.3.2` and `development-inputs.json`. The distribution slug `papijo-appearance-manager-for-h5p` is provisional pending WordPress.org reservation. The policy remains 100 files. No installer, deployment or publication is authorized.
+Current release candidate: **0.3.3**, Papijo Appearance Manager for H5P; use `--expect-version 0.3.3` and `development-inputs.json`. The distribution slug `papijo-appearance-manager-for-h5p` is provisional pending WordPress.org reservation. The policy remains 101 files. Phase 6E-3 authorizes publication of the exact Phase 6E-2B-4 ZIP without rebuilding.
 
 Historical maintenance candidate: **0.2.1**. See [release notes](release-notes-0.2.1.md). The v0.2.0 procedures and historical evidence below are retained. For 0.2.1 use `--expect-version 0.2.1`; database/lifecycle suites are excluded under the no-database-changes constraint. No candidate installation or publication is authorized.
 
@@ -26,7 +26,7 @@ F6's 208/208 PASS results remain historical evidence, not fresh stable native te
 
 ## Independent policies
 
-The ZIP uses the closed, sorted [100-file working-source policy](release-zip-allowlist.txt). Its
+The ZIP uses the closed, sorted [101-file working-source policy](release-zip-allowlist.txt). Its
 canonical path list is independently SHA-256 pinned in `tools/release_common.py`.
 Deleting, adding, duplicating or changing case in that policy fails validation.
 Changing the pin requires deliberate review when production membership changes.
@@ -40,10 +40,10 @@ backups, database snapshots and generated artifacts.
 ## Read-only input audit
 
 ```text
-python -B tools/package_release.py audit --expect-version 0.3.2
+python -B tools/package_release.py audit --expect-version 0.3.3
 ```
 
-This checks all 100 working-source files, exact production inventory (including unreviewed files
+This checks all 101 working-source files, exact production inventory (including unreviewed files
 with unexpected extensions), safe relative names, duplicates/case collisions,
 regular file types, every path component and Windows reparse points/junctions.
 Private evidence and ignored output trees are never traversed. Tests/docs/tools

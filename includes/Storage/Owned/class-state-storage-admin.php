@@ -37,12 +37,15 @@ final class State_Storage_Admin {
 		$screen=get_current_screen();if(!$screen){return;}
 		$suffix='_page_'.Admin_Controller::SLUG;
 		$themes=substr($screen->base,-strlen($suffix))===$suffix;
+		// Plugins landing pages link to this deliberate storage-check boundary.
+		if(!$themes&&!is_multisite()){return;}
 		if(!$themes&&!in_array($screen->base,array('plugins','plugins-network'),true)){return;}
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
 		// Also handles updates which never execute the new activation callback.
 		$state=is_multisite()?'multisite':$this->state('status');$attempt=$this->attempt();
 		if($state==='ready'&&$attempt===''){return;}
 		$messages=array(
-			'absent'=>__('State storage is not set up. Theme and permission settings cannot be saved until setup succeeds. Existing state is preserved. An administrator can retry setup below.','papijo-appearance-manager-for-h5p'),
+			'absent'=>__('State storage is not set up. Theme and permission settings cannot be saved until setup succeeds. Existing state is preserved. An administrator can set up storage below.','papijo-appearance-manager-for-h5p'),
 			'legacy_unsupported'=>\Papijo\H5PThemerWordPress\Admin\Admin_Messages::text('owned_state_legacy_unsupported'),
 			'incompatible'=>__('State storage uses an unsupported schema, engine, or stored version. Existing data is preserved. No repair or migration was attempted.','papijo-appearance-manager-for-h5p'),
 			'unavailable'=>__('State storage could not be verified. Existing state is preserved. Check database access and storage requirements before retrying setup.','papijo-appearance-manager-for-h5p'),
@@ -63,7 +66,7 @@ final class State_Storage_Admin {
 			echo '<input type="hidden" name="action" value="'.esc_attr(self::ACTION).'">';
 			echo '<input type="hidden" name="'.esc_attr(self::NONCE).'" value="'.esc_attr(wp_create_nonce(self::ACTION)).'">';
 			echo '<input type="hidden" name="pjh5pwp_state_setup_return" value="'.($themes?'themes':'plugins').'">';
-			echo '<p><button type="submit" class="button">'.esc_html__('Retry State storage setup','papijo-appearance-manager-for-h5p').'</button></p></form>';
+			echo '<p><button type="submit" class="button">'.($state==='absent'&&!in_array($attempt,array('failed','unknown'),true)?esc_html__('Set up State storage','papijo-appearance-manager-for-h5p'):esc_html__('Retry State storage setup','papijo-appearance-manager-for-h5p')).'</button></p></form>';
 		}
 		echo '</div>';
 	}
@@ -80,6 +83,9 @@ final class State_Storage_Admin {
 		$nonce=isset($_POST[self::NONCE]) && is_string($_POST[self::NONCE]) ? sanitize_text_field($unslashed_nonce=wp_unslash($_POST[self::NONCE])) : null;
 		if(!is_string($nonce)||$nonce!==$unslashed_nonce||!wp_verify_nonce($nonce,self::ACTION)){
 			wp_die(esc_html__('State storage setup could not be authorized. Reload the page and try again.','papijo-appearance-manager-for-h5p'),'',array('response'=>403));return;
+		}
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) {
+			wp_die(esc_html(\Papijo\H5PThemerWordPress\Storage\Database_Eligibility::message()),'',array('response'=>409));return;
 		}
 		$state=$this->state('ensure_installed');
 		// phpcs:ignore WordPress.Security.ValidatedSanitizedInput.MissingUnslash, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Exact slash-invariant themes selector chooses between two fixed admin_url destinations; all other values select plugins.php, never a supplied URL.

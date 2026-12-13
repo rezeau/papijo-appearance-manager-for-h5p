@@ -26,15 +26,15 @@ final class State_Installation {
 		try {
 			list($db, $table) = call_user_func($this->connections);
 			State_Schema::identifier($table);
-			$thread = $db->thread_id();
-			$session = State_Schema::rows($db, 'SELECT @@session.autocommit AS owned_state_autocommit');
-			if (count($session) !== 1 || (string)($session[0]['owned_state_autocommit'] ?? '') !== '1') { throw new Storage_Exception('owned_state_environment_unsupported'); }
+			$session = $db->session_token();
+			$autocommit = State_Schema::rows($db, 'SELECT @@session.autocommit AS owned_state_autocommit');
+			if (count($autocommit) !== 1 || (string)($autocommit[0]['owned_state_autocommit'] ?? '') !== '1') { throw new Storage_Exception('owned_state_environment_unsupported'); }
 			$status = State_Schema::rows($db, $db->prepare('SHOW TABLE STATUS WHERE Name = %s', $table));
 			if (!$status) {
 				try { $probe = $db->query_once("SELECT 1 FROM `$table` LIMIT 0"); }
 				catch (\Throwable $error) { throw new Storage_Exception('owned_state_metadata_unavailable'); }
 				if ($probe !== false || $db->error_number() !== 1146) { throw new Storage_Exception('owned_state_metadata_unavailable'); }
-				$this->session($db, $thread);
+				$this->session($db, $session);
 				if (!$create) { return 'absent'; }
 				$available = false;
 				foreach (State_Schema::rows($db, 'SHOW ENGINES') as $engine) {
@@ -42,16 +42,16 @@ final class State_Installation {
 				}
 				if (!$available) { throw new Storage_Exception('owned_state_innodb_unavailable'); }
 				if ($db->query_once("SET SESSION sql_mode = CONCAT_WS(',', NULLIF(@@session.sql_mode,''), 'NO_ENGINE_SUBSTITUTION')") === false) { throw new Storage_Exception('owned_state_environment_unsupported'); }
-				$this->session($db, $thread); $attempted = true;
+				$this->session($db, $session); $attempted = true;
 				try { $result = $db->query_once(State_Schema::create_sql($table)); }
 				catch (\Throwable $error) { throw new Storage_Exception('owned_state_installation_unknown', 'unknown'); }
-				$this->session($db, $thread, true);
+				$this->session($db, $session, true);
 				if ($result === false) {
 					if (in_array($db->error_number(), array(0, 2006, 2013, 2055), true)) { throw new Storage_Exception('owned_state_installation_unknown', 'unknown'); }
 					throw new Storage_Exception('owned_state_installation_failed');
 				}
 			}
-			try { State_Schema::verify($db, $table); (new State_Table($this->connections))->verify_records($db, $table); $this->session($db, $thread, $attempted); }
+			try { State_Schema::verify($db, $table); (new State_Table($this->connections))->verify_records($db, $table); $this->session($db, $session, $attempted); }
 			catch (\Throwable $error) {
 				if ($attempted) { throw new Storage_Exception('owned_state_installation_unknown', 'unknown'); }
 				throw $error;
@@ -61,7 +61,7 @@ final class State_Installation {
 		catch (\Throwable $error) { throw new Storage_Exception($attempted ? 'owned_state_installation_unknown' : 'storage_read_failed', $attempted ? 'unknown' : 'not_committed'); }
 		finally { if ($db !== null) { try { $db->close(); } catch (\Throwable $ignored) {} } }
 	}
-	private function session($db, $thread, $unknown = false) {
-		if (!$thread || $db->thread_id() !== $thread) { throw new Storage_Exception($unknown ? 'owned_state_installation_unknown' : 'owned_state_metadata_unavailable', $unknown ? 'unknown' : 'not_committed'); }
+	private function session($db, $session, $unknown = false) {
+		if (!$session || $db->session_token() !== $session) { throw new Storage_Exception($unknown ? 'owned_state_installation_unknown' : 'owned_state_metadata_unavailable', $unknown ? 'unknown' : 'not_committed'); }
 	}
 }

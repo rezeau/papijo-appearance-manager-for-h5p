@@ -1,11 +1,11 @@
-# Installation and updates — 0.3.2
+# Installation and updates — 0.3.3 release candidate
 
-## Identity transition (Phase 5B; deployment not authorized)
+## Historical identity transition (Phase 5B; retained checkpoint)
 
-The development identity is **Papijo Appearance Manager for H5P**, version **0.3.2**;
+At the Phase 5B checkpoint the development identity was **Papijo Appearance Manager for H5P**, version **0.3.2**;
 slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`.
-The slug remains provisional pending WordPress.org reservation. Current source
-metadata is recorded in `development-inputs.json`; no 0.3.2 installer is produced.
+The slug remains provisional pending WordPress.org reservation. That checkpoint did not authorize an installer. Current 0.3.3 candidate metadata
+is recorded in `development-inputs.json` and `release-candidate.json`.
 Published 0.3.1 release files and historical evidence remain unchanged.
 
 After separate deployment approval:
@@ -40,6 +40,34 @@ capabilities, nonces, handles and browser preference keys are unchanged. GitHub
 repository and local workspace retain `papijo-h5p-themer-wordpress`.
 Existing old-domain catalogs need new-domain filenames/catalogs.
 
+## Database eligibility and failures (Phase 6B-2)
+
+Profile and State share a local pre-connection policy. Standard single-site
+MySQL/MariaDB wpdb and mysqli are supported with required string connection settings.
+Empty passwords and anonymous MySQL users are allowed. Hostname/port, IPv6 and
+Unix-socket DB_HOST forms are retained. InnoDB and exact owned-table schemas are
+verified during explicit storage operations; WordPress options may remain MyISAM.
+
+SQLite markers/adapters, substituted adapters, database drop-ins or routing, missing
+mysqli, multisite, persistent connections, missing/non-string settings and empty
+host/database names are rejected before private construction. Drop-ins are
+conservatively unsupported because independent sessions cannot reproduce unknown
+routing or credentials. No database or SQL probe runs on the Plugins landing page.
+
+Unsupported environments show one storage-requirements notice alongside applicable
+H5P diagnostics, with no ineffective storage setup/editing controls. The plugin
+stays active and saved data is preserved. Direct setup POSTs retain their security
+checks and then reject unsupported environments before reaching the installer.
+
+Eligibility does not prove connectivity or storage readiness. Eligible connection
+failures produce sanitized feedback on the explicit setup page; retry remains
+available after checking access with the host. Absent storage continues to offer
+explicit setup. Constructor/bootstrap PHP warnings and notices become constant
+failure codes, cleanup is attempted, and the previous error handler/reporting level
+is restored. WP_DEBUG and display settings are not disabled or changed.
+There is no new initial connection deadline. Phase 6B-3 forbids reconnection/replay for the entire owned session; see
+[the session contract](phase-6b-3-owned-session.md). See [the implementation record](phase-6b-2-database-eligibility.md).
+
 ## Requirements
 
 Use single-site WordPress 6.5+, PHP 7.4+, standard MySQL-backed wpdb/mysqli and
@@ -58,10 +86,16 @@ manual acceptance on acceptance.example.test (maintainer-reported PASS). Other c
 3. Upload the dedicated main-plugin ZIP or replace its plugin directory. Activate
    for a first installation. An ordinary code update must preserve compatible tables,
    custom Themes, role permissions and personal preferences; do not reset them.
-4. Activation verifies/creates the empty plugin-owned State/Profile tables on a
-   supported installation. Open H5P Content → Papijo Appearance Manager for H5P (Settings fallback
-   if needed), then click Initialize theme storage only when the Theme library is absent.
+4. Activation performs no storage inspection, private database connection or table creation.
+   On Plugins, follow **Open appearance and storage setup**, or open H5P Content →
+   Papijo Appearance Manager for H5P (Settings fallback if H5P is absent). That page
+   deliberately inspects storage. On a first installation, submit **Retry State storage
+   setup** and **Retry Profile storage setup** when offered. Each protected POST
+   verifies/creates only its empty owned table. Then click **Initialize theme storage**
+   only when the Theme library is absent. Existing ready installations need no setup.
    Schema/setup failures produce diagnostics; unsupported data is not silently repaired.
+   Plugins-page notices do not inspect storage or infer readiness from result URLs.
+   Reactivation preserves existing tables, settings and preferences without inspecting them.
 5. Configure global defaults, custom Themes/publication and own-Profile role permissions.
 6. Optionally enable Allow anonymous visitors to select their H5P appearance. It
    defaults off and is independent of signed-in role permissions. See the

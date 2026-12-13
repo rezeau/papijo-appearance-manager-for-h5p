@@ -37,7 +37,16 @@ final class Diagnostic_Notices {
 				echo '<div class="notice notice-warning pjh5pwp-diagnostic"><p><strong>' . esc_html__( 'Papijo Appearance Manager for H5P', 'papijo-appearance-manager-for-h5p' ) . ':</strong> ' . esc_html( $message ) . '</p></div>';
 			}
 		}
-		if ( $screen && 'plugins' === $screen->base ) {
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) {
+			echo '<div class="notice notice-warning pjh5pwp-storage-environment"><p>' . esc_html( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::message() ) . '</p></div>';
+			return;
+		}
+		if ( ! $theme_page && ! is_multisite() ) {
+			// No storage probes on the activation landing page, including result URLs.
+			echo '<div class="notice notice-info is-dismissible pjh5pwp-storage-access"><p>' . esc_html__( 'For first installation, open Papijo Appearance Manager for H5P to check and set up State and Profile storage, then initialize the Theme library. Existing installations can check storage there; activation preserves saved settings.', 'papijo-appearance-manager-for-h5p' ) . '</p><p><a href="' . esc_url( menu_page_url( Admin_Controller::SLUG, false ) ) . '">' . esc_html__( 'Open appearance and storage setup', 'papijo-appearance-manager-for-h5p' ) . '</a></p></div>';
+			return;
+		}
+		if ( $theme_page ) {
 			// Inspect only; never initialize or migrate from an administrator notice.
 			if ( class_exists( 'wpdb', false ) && isset( $GLOBALS['wpdb'] ) && ! is_multisite() ) {
 				$storage = \Papijo\H5PThemerWordPress\Plugin::instance()->storage_installation()->status();

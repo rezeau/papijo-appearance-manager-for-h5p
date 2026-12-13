@@ -40,13 +40,13 @@ final class WordPress_Snapshot_Store implements Snapshot_Store {
 				$sql = $db->prepare( "UPDATE `$table` SET option_value = UNHEX(%s), autoload = 'off' WHERE option_name = %s AND option_id = %s AND BINARY option_value = UNHEX(%s)",
 					bin2hex( $bytes ), Schema::OPTION, $row['option_id'], bin2hex( $row['option_value'] ) );
 			}
-			$thread = $db->thread_id();
+			$session = $db->session_token();
 			try { $affected = $db->query( $sql ); }
 			catch ( \Throwable $error ) { $this->unknown(); }
+			if ( ! $session || $db->session_token() !== $session ) { $this->unknown(); }
 			if ( 1 !== $affected ) {
-				// wpdb may reconnect and repeat a query after an acknowledgement is lost.
-				if ( ! $thread || $db->thread_id() !== $thread ) { $this->unknown(); }
 				if ( 0 === $affected || ( null === $row && false === $affected && 1062 === $db->error_number() ) ) { return false; }
+				if ( false === $affected && in_array( $db->error_number(), array(0,2006,2013,2055), true ) ) { $this->unknown(); }
 				if ( false === $affected ) { throw new Storage_Exception( 'storage_write_failed' ); }
 				$this->unknown();
 			}

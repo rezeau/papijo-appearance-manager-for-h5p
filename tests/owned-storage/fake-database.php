@@ -75,7 +75,7 @@ final class Connection {
 		if ($f->fault==='throw_after') { throw new \RuntimeException('SECRET lost write response'); }
 		return 1;
 	}
-	public function thread_id() { return $this->thread; }
+	public function session_token() { return $this->thread; }
 	public function error_number() { return $this->errno; }
 	public function close() { ++$this->f->closed;if ($this->f->fault==='close') { throw new \RuntimeException('Cleanup failure'); } }
 }

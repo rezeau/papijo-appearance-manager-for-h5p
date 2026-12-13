@@ -39,20 +39,20 @@ final class F1_Connection {
 		if(($write&&$this->mode==='kill_before')||($create&&$this->mode==='create_kill_before')){$this->disconnect();}
 		$result=$once?$this->db->query_once($sql):$this->db->query($sql);
 		// Model the transport detecting loss before the adapter receives acknowledgement.
-		// KILL alone can leave mysqli_thread_id() cached after an already-known result.
+		// Close invalidates the operation token after a simulated lost acknowledgement.
 		if($write&&$this->mode==='kill_after'){$this->disconnect();$this->db->close();}
 		if($write&&$this->mode==='ack'){$this->changed=true;}
 		return $result;
 	}
 	private function disconnect(){
 		if(!preg_match('/\Apjh5pwp_f1_[a-f0-9]{16}\z/',DB_NAME)){throw new RuntimeException('Unsafe disconnect fixture');}
-		$id=$this->db->thread_id();if(!$id){throw new RuntimeException('Disposable session ID unavailable');}
+		$id=$this->db->get_var('SELECT CONNECTION_ID()');if(!$id){throw new RuntimeException('Disposable session ID unavailable');}
 		$killer=new \Papijo\H5PThemerWordPress\Storage\Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$killer->suppress_errors(true);
 		try{if($killer->query('KILL CONNECTION '.(int)$id)===false){throw new RuntimeException('Disposable disconnect failed');}}finally{$killer->close();}
 	}
 	public function query($sql){return $this->execute($sql,false);}
 	public function query_once($sql){return $this->execute($sql,true);}
-	public function thread_id(){return $this->db->thread_id()+($this->changed?1:0);}
+	public function session_token(){return $this->changed?null:$this->db->session_token();}
 }
 function f1_factory($mode='',$table='course_27_pjh5pwp_state') {
 	\Papijo\H5PThemerWordPress\Foundation\OwnedStorage\State_Schema::identifier($table);

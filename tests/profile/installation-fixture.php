@@ -52,7 +52,7 @@ final class Installation_Connection {
         return 0;
     }
     public function query_once($sql){return $this->query($sql);}
-    public function thread_id(){return $this->thread;}
+    public function session_token(){return $this->thread;}
     public function error_number(){return $this->errno;}
     public function close(){++$this->fixture->closed;if($this->fixture->fault==='close'){throw new RuntimeException('SECRET close failure');}return true;}
 }

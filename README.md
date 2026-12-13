@@ -1,14 +1,28 @@
 # Papijo Appearance Manager for H5P
 
-Version **0.3.2** implements the identity transition to **Papijo Appearance Manager for H5P**.
+Version **0.3.3** addresses the second WordPress.org review corrections.
 The distribution directory and text domain are `papijo-appearance-manager-for-h5p`;
 the main file is `papijo-appearance-manager-for-h5p.php`. The slug is provisional
-pending WordPress.org reservation. No 0.3.2 installer, deployment or publication is authorized.
+pending WordPress.org reservation. Phase 6E-3 authorizes publication of the exact accepted 0.3.3 installer.
 The published 0.3.1 release and its [release notes](docs/release-notes-0.3.1.md)
-remain historical evidence; prior browser acceptance does not validate these changed bytes.
+remain historical evidence; The exact corrected 0.3.3 ZIP passed maintainer-reported complete Plugin Check (0 errors, 0 warnings) and Chrome Incognito Playground acceptance. See [release notes](docs/release-notes-0.3.3.md).
 
 Historical 0.3.1 acceptance: WordPress 7.2 / H5P 1.17.10 / Firefox manual acceptance
 passed on the WordPress 7.2 acceptance site, per maintainer confirmation.
+
+Development lifecycle (Phase 6B-1): activation is inert. The Plugins page links to
+**Open appearance and storage setup** without probing storage. On the plugin page,
+use **Retry State storage setup** and **Retry Profile storage setup** when offered,
+then initialize the absent Theme library. Ready existing installations need no
+setup; reactivation preserves saved data. See [installation](docs/installation.md)
+and the [Phase 6B-1 record](docs/phase-6b-1-lightweight-activation.md).
+Phase 6B-2 adds shared local database eligibility checks: unsupported environments
+receive one requirements notice and no ineffective storage setup controls. Eligible
+connection failures remain distinct from missing storage. See the
+[Phase 6B-2 record](docs/phase-6b-2-database-eligibility.md).
+Phase 6B-3 replaces direct mysqli diagnostics with operation-local session tokens
+and immediate wpdb server-error capture; owned operations never reconnect/replay.
+See [the session contract](docs/phase-6b-3-owned-session.md).
 
 ## Appearance for visitors and signed-in users
 

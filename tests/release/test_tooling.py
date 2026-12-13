@@ -102,9 +102,9 @@ class ReleaseTests(unittest.TestCase):
 
     def test_real_source_audit_does_not_create_archive(self):
         # Real source is only audited, never passed to archive_bytes/build.
-        files, manifest = packaging.audit(ROOT, '0.3.2')
-        self.assertEqual(100, len(files))
-        self.assertEqual('0.3.2', manifest['version'])
+        files, manifest = packaging.audit(ROOT, '0.3.3')
+        self.assertEqual(101, len(files))
+        self.assertEqual('0.3.3', manifest['version'])
         self.assertEqual(['6.5', '7.4'], [manifest['requires_wordpress'], manifest['requires_php']])
 
     def test_candidate_metadata_and_requested_acknowledgments(self):
@@ -247,7 +247,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual('fe3ad9c83d66eef9b9f517b33e0ec52ab0ceee44f023bd70dff32c414394e2a7',
                          common.digest(('\n'.join(f['path'] for f in frozen['files']) + '\n').encode()))
         working = json.loads((ROOT / 'docs/development-inputs.json').read_text(encoding='utf-8'))
-        self.assertEqual(packaging.audit(ROOT, '0.3.2')[1], working)
+        self.assertEqual(packaging.audit(ROOT, '0.3.3')[1], working)
         self.assertNotEqual(working['inputs_sha256'], frozen['inputs_sha256'])
         self.assertFalse(candidate['github_prerelease'])
         self.assertFalse(candidate['runtime_behavior_changed'])
@@ -420,7 +420,7 @@ Papi Jo H5P Themer for WordPress is an independent project and is not affiliated
         second = packaging.archive_bytes(dict(reversed(list(self.files.items()))))
         self.assertEqual(first, second)
         report = packaging.verify_archive(first, self.files, self.manifest())
-        self.assertEqual(100, report['members'])
+        self.assertEqual(101, report['members'])
         self.assertEqual(common.digest(first), report['sha256'])
         with zipfile.ZipFile(BytesIO(first)) as archive:
             self.assertIsNone(archive.testzip())
@@ -568,7 +568,7 @@ Papi Jo H5P Themer for WordPress is an independent project and is not affiliated
 
     def test_complete_real_public_projection_and_production_identity(self):
         files, report = public.prepare(ROOT)
-        self.assertEqual(100, report['production_files_unchanged'])
+        self.assertEqual(101, report['production_files_unchanged'])
         self.assertTrue(any(p.startswith('tests/fixtures/') for p in files))
         self.assertTrue(any(p.startswith('docs/phase-') for p in files))
         self.assertIn('tools/package_release.py', files)

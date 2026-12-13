@@ -1,5 +1,40 @@
 # Automated test inventory
 
+Phase 6B-3 focused validation (memory/fault fixtures, no DB):
+
+- `php -n tests/storage/owned-session.php`: 39 owned-session/diagnostic assertions.
+- `php -n tests/profile/installation.php`: 354 Profile installation assertions.
+- `php -n tests/owned-storage/run.php`: 564 State/CAS/permission-lock assertions.
+- `php -n tests/storage/run.php`: 374 retained options-adapter assertions.
+- `php -n tests/storage/connection-bootstrap.php`: 18 bootstrap checks.
+- `php -n tests/admin/database-feedback.php`: 233 activation/eligibility/UI checks.
+
+Native fault wrappers were adapted to tokens and SQL-only disposable session IDs;
+they were syntax-checked, not executed. Native MySQL/MariaDB diagnosis, loss and
+lock qualification remains required. See [Phase 6B-3](phase-6b-3-owned-session.md).
+
+
+Phase 6B-2 focused commands (memory/fault fixtures only, no database/network):
+
+- `php -n tests/storage/database-eligibility.php`: 17 isolated configurations,
+  both Profile/State status and setup; unsupported cases never construct a session.
+- `php -n tests/storage/connection-bootstrap.php`: 18 checks with WP_DEBUG/display
+  enabled, sanitized failures, cleanup and restoration of error handling/reporting.
+- `php -n tests/admin/database-feedback.php`: includes 111 notice assertions and
+  62 lightweight lifecycle/security assertions, then 60 database-feedback checks.
+
+Eligibility fixtures simulate mysqli availability independently of CLI extensions.
+These are not native database/browser qualification. See [Phase 6B-2](phase-6b-2-database-eligibility.md).
+
+
+Phase 6B-1 focused lifecycle coverage: `php -n tests/admin/lightweight-activation.php`
+includes the contextual notice suite and checks inert activation, zero private
+connection construction/storage reads on Plugins, setup navigation, and protected
+explicit setup handlers. It uses memory doubles, not a native WordPress installation.
+See [the development lifecycle record](phase-6b-1-lightweight-activation.md).
+Historical activation suites below describe the earlier automatic-install lifecycle;
+they are not Phase 6B-1 acceptance evidence.
+
 Current maintenance candidate: **0.2.1**. See [release notes](release-notes-0.2.1.md). The v0.2.0 procedures and historical evidence below are retained. For 0.2.1 use `--expect-version 0.2.1`; database/lifecycle suites are excluded under the no-database-changes constraint. No candidate installation or publication is authorized.
 
 ## Stage G4 stable 0.2.0 preparation

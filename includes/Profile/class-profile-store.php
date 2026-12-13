@@ -7,9 +7,8 @@ final class Profile_Store {
 	public function __construct($factory=null){$this->factory=$factory;}
 	private function open(){
 		if($this->factory){$parts=call_user_func($this->factory);}else{
-			if(is_multisite()||!isset($GLOBALS['wpdb'])||get_class($GLOBALS['wpdb'])!=='wpdb'||strpos(DB_HOST,'p:')===0){throw new Storage_Exception('profile_environment_unsupported');}
-			require_once dirname(__DIR__).'/Storage/class-owned-wpdb.php';
-			$db=new \Papijo\H5PThemerWordPress\Storage\Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$db->suppress_errors(true);
+			try { list($db) = (new \Papijo\H5PThemerWordPress\Storage\WordPress_Connections())->open(); }
+			catch (Storage_Exception $error) { throw new Storage_Exception($error->getMessage()==='storage_environment_unsupported'?'profile_environment_unsupported':'profile_database_failed'); }
 			$parts=array($db,$GLOBALS['wpdb']->prefix.'pjh5pwp_profiles',$GLOBALS['wpdb']->usermeta);
 		}
 		foreach(array_slice($parts,1) as $name){if(!is_string($name)||!preg_match('/\A[A-Za-z0-9_]+\z/',$name)){throw new Storage_Exception('profile_environment_unsupported');}}return $parts;
@@ -46,16 +45,16 @@ final class Profile_Store {
 	/** Read-only; never creates storage or preference records. */
 	public function installation_status(){
 		list($db,$table)=$this->open();try{
-			$thread=$db->thread_id();$state=$this->inspect_installation($db,$table);
-			if(!$thread||$thread!==$db->thread_id()){throw new Storage_Exception('profile_metadata_unavailable');}
+			$session=$db->session_token();$state=$this->inspect_installation($db,$table);
+			if(!$session||$session!==$db->session_token()){throw new Storage_Exception('profile_metadata_unavailable');}
 			return $state;
 		}finally{$db->close();}
 	}
 	/** Explicit installation only: never called from activation, GET or saves. */
 	public function install(){
 		list($db,$table)=$this->open();$attempted=false;try{
-			$thread=$db->thread_id();$state=$this->inspect_installation($db,$table);
-			if(!$thread||$thread!==$db->thread_id()){throw new Storage_Exception('profile_metadata_unavailable');}
+			$session=$db->session_token();$state=$this->inspect_installation($db,$table);
+			if(!$session||$session!==$db->session_token()){throw new Storage_Exception('profile_metadata_unavailable');}
 			if($state==='ready'){return 'ready';}
 			$engines=$this->rows($db,'SHOW ENGINES');$innodb=null;
 			foreach($engines as $engine){if(strcasecmp($engine['Engine']??'','InnoDB')===0){$innodb=$engine['Support']??null;}}
@@ -63,14 +62,14 @@ final class Profile_Store {
 			if(!in_array(strtoupper($innodb),array('YES','DEFAULT'),true)){throw new Storage_Exception('profile_innodb_unavailable');}
 			// Private session only. Prevent fallback to another engine if availability changes.
 			if($db->query("SET SESSION sql_mode = CONCAT_WS(',', NULLIF(@@session.sql_mode,''), 'NO_ENGINE_SUBSTITUTION')")===false){throw new Storage_Exception('profile_environment_unsupported');}
-			if($thread!==$db->thread_id()){throw new Storage_Exception('profile_metadata_unavailable');}
+			if($session!==$db->session_token()){throw new Storage_Exception('profile_metadata_unavailable');}
 			$attempted=true;
 			try{$r=$db->query_once("CREATE TABLE IF NOT EXISTS `$table` (user_id BIGINT UNSIGNED NOT NULL, schema_version INT UNSIGNED NOT NULL, revision BIGINT UNSIGNED NOT NULL, state LONGBLOB NOT NULL, PRIMARY KEY(user_id)) ENGINE=InnoDB");}
 			catch(\Throwable $e){throw new Storage_Exception('profile_installation_unknown','unknown');}
-			if($thread!==$db->thread_id()||!$db->thread_id()||($r===false&&in_array($db->error_number(),array(0,2006,2013,2055),true))){throw new Storage_Exception('profile_installation_unknown','unknown');}
+			if($session!==$db->session_token()||!$db->session_token()||($r===false&&in_array($db->error_number(),array(0,2006,2013,2055),true))){throw new Storage_Exception('profile_installation_unknown','unknown');}
 			if($r===false){throw new Storage_Exception(in_array($db->error_number(),array(1044,1142,1143,1227),true)?'profile_installation_denied':'profile_installation_failed');}
 			try{
-				if($this->inspect_installation($db,$table)!=='ready'||$thread!==$db->thread_id()){throw new Storage_Exception('profile_installation_verification_failed');}
+				if($this->inspect_installation($db,$table)!=='ready'||$session!==$db->session_token()){throw new Storage_Exception('profile_installation_verification_failed');}
 			}catch(\Throwable $e){throw new Storage_Exception($e instanceof Storage_Exception?$e->getMessage():'profile_installation_verification_failed','unknown');}
 			return 'ready';
 		}finally{
@@ -96,9 +95,10 @@ final class Profile_Store {
 			if($values===($expected['values']??Profile_State::defaults())){return 'noop';}
 			$bytes=bin2hex(serialize($next));
 			$sql=$expected===null?$db->prepare("INSERT INTO `$table` (user_id,schema_version,revision,state) VALUES (%d,1,0,UNHEX(%s))",$id,$bytes):$db->prepare("UPDATE `$table` SET revision=%d,state=UNHEX(%s) WHERE user_id=%d AND schema_version=1 AND revision=%d AND BINARY state=UNHEX(%s)",$revision,$bytes,$id,$expected['revision'],bin2hex(serialize($expected)));
-			$thread=$db->thread_id();try{$count=$db->query($sql);}catch(\Throwable $e){throw new Storage_Exception('profile_write_unknown','unknown');}
-			if(!$thread||$thread!==$db->thread_id()){throw new Storage_Exception('profile_write_unknown','unknown');}
+			$session=$db->session_token();try{$count=$db->query($sql);}catch(\Throwable $e){throw new Storage_Exception('profile_write_unknown','unknown');}
+			if(!$session||$session!==$db->session_token()){throw new Storage_Exception('profile_write_unknown','unknown');}
 			if($count===1){return 'committed';}if($count===0||($expected===null&&$count===false&&$db->error_number()===1062)){return 'conflict';}
+			if($count===false&&in_array($db->error_number(),array(0,2006,2013,2055),true)){throw new Storage_Exception('profile_write_unknown','unknown');}
 			throw new Storage_Exception('profile_database_failed');
 		}finally{$db->close();}
 	}

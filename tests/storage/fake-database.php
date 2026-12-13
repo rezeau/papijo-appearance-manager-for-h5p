@@ -60,7 +60,7 @@ final class Fake_Connection {
 		if ( 'after_commit' === $this->state->fault ) { throw new \RuntimeException( 'Connection failed after application' ); }
 		return $result;
 	}
-	public function thread_id() { return $this->thread; }
+	public function session_token() { return $this->thread; }
 	public function error_number() { return $this->errno; }
 	public function close() { ++$this->state->closed; }
 }

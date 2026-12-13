@@ -21,6 +21,8 @@ final class Admin_View {
 		$this->posted = $posted; $this->errors = $errors;
 		$html = '<div class="wrap pjh5pwp-admin"><h1>' . $this->t( __( 'Papijo Appearance Manager for H5P', 'papijo-appearance-manager-for-h5p' ) ) . '</h1><p>' . $this->t( __( 'Manage H5P color themes, publication settings, and the global default theme. Learners can configure their Theme and Density preferences in their WordPress profiles when enabled.', 'papijo-appearance-manager-for-h5p' ) ) . '</p>';
 		foreach ( array_unique( array_merge( $errors, $status['errors'] ) ) as $error ) {
+			// The dedicated State storage notice already explains missing storage and offers setup.
+			if ( 'owned_state_installation_required' === $error ) { continue; }
 			$html .= '<div class="notice notice-error" role="alert"><p>' . esc_html( Admin_Messages::text( $error ) ) . ' <code>' . esc_html( $error ) . '</code></p></div>';
 		}
 		if ( $saved ) { $html .= '<div class="notice notice-success is-dismissible"><p>' . ('edit' === $view ? $this->t( __( 'Theme saved successfully.', 'papijo-appearance-manager-for-h5p' ) ) : $this->t( __( 'Theme library saved.', 'papijo-appearance-manager-for-h5p' ) )) . '</p></div>'; }

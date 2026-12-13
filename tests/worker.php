@@ -187,6 +187,8 @@ pjh5pwp_check( $anonymous_callback[0] instanceof \Papijo\H5PThemerWordPress\Anon
 $GLOBALS['pjh5pwp_i18n_ready'] = true;
 Plugin::instance()->load_translations();
 pjh5pwp_check( $GLOBALS['pjh5pwp_i18n_loaded'], 'Translations loaded' );
+// Match WordPress ordering: registered page URLs exist before notices.
+foreach ( $GLOBALS['pjh5pwp_hooks']['admin_menu'] as $entry ) { call_user_func( $entry[0] ); }
 $notice = $GLOBALS['pjh5pwp_hooks']['admin_notices'][0][0];
 ob_start(); call_user_func( $notice ); $html = ob_get_clean();
 pjh5pwp_check( false === strpos( $html, 'Phase 1A' ) && false === strpos( $html, 'Playback colors and Density application are not implemented' ), 'No obsolete development notice on Plugins' );

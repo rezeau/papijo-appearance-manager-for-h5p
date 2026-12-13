@@ -40,7 +40,7 @@ final class Installation_Mysql_Connection {
             if(!$once){throw new RuntimeException('Installer must disable wpdb CREATE replay');}
             if($this->fault==='disconnect_before'){
                 if(!preg_match('/\Apjh5pwp_install_test_[a-f0-9]{16}\z/',DB_NAME)){throw new RuntimeException('Unsafe fixture disconnect');}
-                $id=$this->db->thread_id();if(!$id){throw new RuntimeException('Missing disposable connection');}
+                $id=$this->db->get_var('SELECT CONNECTION_ID()');if(!$id){throw new RuntimeException('Missing disposable connection');}
                 $killer=new Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$killer->suppress_errors(true);
                 try{if($killer->query('KILL CONNECTION '.(int)$id)===false){throw new RuntimeException('Fixture disconnect failed');}}finally{$killer->close();}
             }
@@ -51,7 +51,7 @@ final class Installation_Mysql_Connection {
         }
         return $this->db->query($sql);
     }
-    public function thread_id(){return $this->db->thread_id()+$this->delta;}
+    public function session_token(){return $this->delta?null:$this->db->session_token();}
     public function error_number(){return $this->injected?:$this->db->error_number();}
 }
 function install_factory($table,$fault,&$log){
@@ -116,11 +116,11 @@ try{
     install_check($result['state']==='unknown'&&$result['outcome']==='unknown','Real disconnected CREATE is uncertain');
     install_check($db->get_results("SHOW TABLE STATUS WHERE Name='$name'",'ARRAY_A')===array(),'wpdb never reconnects and replays CREATE');
     install_check(install_service($name,'',$log)->status()['state']==='absent','Read-only reconciliation confirms no table after lost connection');install_no_dml($log);
-    // The new opt-in DDL guard must not change ordinary wpdb reconnection behavior.
-    $normal=new Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$normal->suppress_errors(true);$oldThread=$normal->thread_id();
+    // Whole-operation ownership forbids reconnecting even an ordinary read.
+    $normal=new Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$normal->suppress_errors(true);$oldThread=$normal->get_var('SELECT CONNECTION_ID()');
     $killer=new Owned_WPDB(DB_USER,DB_PASSWORD,DB_NAME,DB_HOST);$killer->suppress_errors(true);
     try{$killer->query('KILL CONNECTION '.(int)$oldThread);}finally{$killer->close();}
-    try{install_check((string)$normal->get_var('SELECT 42')==='42','Normal query still reconnects');install_check($normal->thread_id()!==$oldThread,'Only installer query_once disables reconnection');}finally{$normal->close();}
+    try{install_check($normal->get_var('SELECT 42')===null,'Normal read does not reconnect');install_check($normal->session_token()===null,'Lost session is invalidated');}finally{$normal->close();}
     for($round=0;$round<3;$round++){
         $name='race_'.$round.'_pjh5pwp_profiles';$pair=array(install_worker($c,$root,$name),install_worker($c,$root,$name));$workers=array_merge($workers,$pair);
         foreach($pair as $w){$ready=fgets($w[1][1]);if($ready!=="READY\n"){throw new RuntimeException('Barrier failed: '.($ready?:'').stream_get_contents($w[1][1]).stream_get_contents($w[1][2]));}install_check(true,'Concurrent caller reached CREATE after confirmed absence');}

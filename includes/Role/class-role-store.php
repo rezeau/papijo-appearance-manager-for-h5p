@@ -30,9 +30,9 @@ final class Role_Store {
 		list($db,$table)=$this->open();
 		try {
 			if(false===$db->query('START TRANSACTION')){throw new Storage_Exception('role_lock_failed');}
-			$thread=$db->thread_id();$row=$this->row($db,$table,true);
+			$session=$db->session_token();$row=$this->row($db,$table,true);
 			$state=$row===null?null:$this->decode($row['option_value']);
-			if(!$thread||$thread!==$db->thread_id()){throw new Storage_Exception('role_lock_failed');}
+			if(!$session||$session!==$db->session_token()){throw new Storage_Exception('role_lock_failed');}
 			return $callback($state);
 		} finally {
 			// No role data was written. Cleanup must not mask an acknowledged profile CAS.
@@ -58,12 +58,13 @@ final class Role_Store {
 				$sql = $db->prepare( "UPDATE `$table` SET option_value = UNHEX(%s), autoload = 'off' WHERE option_name = %s AND option_id = %s AND BINARY option_value = UNHEX(%s)",
 					bin2hex( $bytes ), Role_State::OPTION, $row['option_id'], bin2hex( $row['option_value'] ) );
 			}
-			$thread = $db->thread_id();
+			$session = $db->session_token();
 			try { $affected = $db->query( $sql ); }
 			catch ( \Throwable $error ) { $this->unknown(); }
-			if ( ! $thread || $db->thread_id() !== $thread ) { $this->unknown(); }
+			if ( ! $session || $db->session_token() !== $session ) { $this->unknown(); }
 			if ( 1 !== $affected ) {
 				if ( 0 === $affected || ( null === $row && false === $affected && 1062 === $db->error_number() ) ) { return false; }
+				if ( false === $affected && in_array( $db->error_number(), array(0,2006,2013,2055), true ) ) { $this->unknown(); }
 				if ( false === $affected ) { throw new Storage_Exception( 'storage_write_failed' ); }
 				$this->unknown();
 			}

@@ -4,7 +4,7 @@ Tags: h5p, accessibility, themes, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.2
+Stable tag: 0.3.3
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,8 +45,10 @@ When SNORDIAN's H5P Themer is active, Papijo's runtime appearance and Profile co
 1. Install and activate the official H5P plugin.
 2. Install and activate Papijo Appearance Manager for H5P.
 3. Open H5P Content > Papijo Appearance Manager for H5P (or Settings > Papijo Appearance Manager for H5P when the fallback menu is used).
-4. Initialize Theme storage if requested.
+4. Use Retry State storage setup and Retry Profile storage setup if offered, then Initialize Theme storage if requested. Activation and the Plugins page do not check or create storage.
 5. Configure Themes, defaults and user permissions.
+
+Unsupported database environments display storage requirements without setup buttons. Storage requires standard single-site MySQL/MariaDB wpdb, mysqli and nonpersistent connections, without database drop-ins or routing. Existing data is preserved.
 
 Anonymous appearance selection is disabled by default and can be enabled by the administrator.
 
@@ -75,6 +77,12 @@ No external appearance service is used. Appearance requests are sent to the same
 No. Database settings and browser-local preferences are retained.
 
 == Changelog ==
+
+= 0.3.3 =
+- Keep activation lightweight without synchronous storage setup.
+- Improve database compatibility checks and explicit storage initialization.
+- Replace direct mysqli diagnostics with non-reconnecting owned sessions and wpdb server diagnostics.
+- Improve first-installation notices and setup controls.
 
 = 0.3.2 =
 - Rename the plugin to Papijo Appearance Manager for H5P; preserve settings and preferences.

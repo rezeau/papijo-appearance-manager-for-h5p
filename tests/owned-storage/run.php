@@ -1,4 +1,5 @@
 <?php
+if (!defined('ABSPATH')) { define('ABSPATH', __DIR__ . '/'); }
 /** F1 isolated adapter contracts. No WordPress bootstrap or database connection. */
 if (PHP_SAPI !== 'cli') { exit; }
 error_reporting(E_ALL);

@@ -1,6 +1,9 @@
 <?php
 /** Focused notices with real composition and memory-only stores; no CMS/database. */
 if ( PHP_SAPI !== 'cli' ) { exit; }
+require_once __DIR__ . '/eligibility-functions.php';
+foreach (array('DB_USER'=>'test','DB_PASSWORD'=>'','DB_NAME'=>'test','DB_HOST'=>'localhost','WP_CONTENT_DIR'=>__DIR__) as $name=>$value) { if (!defined($name)) { define($name,$value); } }
+function get_current_blog_id() { return 1; }
 $argv = array( __FILE__, 'missing' );
 ob_start(); require dirname( __DIR__ ) . '/worker.php'; ob_end_clean();
 use Papijo\H5PThemerWordPress\Plugin;
@@ -18,8 +21,12 @@ function wp_kses( $html, $allowed ) { return strip_tags( $html, '<a>' ); }
 function notice_html( $renderer ) { ob_start(); $renderer->render(); return ob_get_clean(); }
 $checks = 0;
 function notice_check( $condition, $message ) { global $checks; ++$checks; if ( ! $condition ) { throw new RuntimeException( $message ); } }
-class wpdb {}
-$GLOBALS['wpdb'] = new wpdb();
+class wpdb {
+    public $is_mysql = true;
+    public static $opens = 0;
+    public function __construct(...$args) { ++self::$opens; throw new RuntimeException('Unexpected private database connection'); }
+}
+$GLOBALS['wpdb'] = (new ReflectionClass('wpdb'))->newInstanceWithoutConstructor();
 $themes = new class implements Papijo\H5PThemerWordPress\Storage\Snapshot_Store {
     public $state; public $fault; public $reads = 0;
     public function read() { ++$this->reads; if ( $this->fault ) { throw new Papijo\H5PThemerWordPress\Storage\Storage_Exception( $this->fault ); } return $this->state; }
@@ -29,7 +36,7 @@ $themes->state = Papijo\H5PThemerWordPress\Storage\Schema::initial();
 $state = new class {
     public $state = 'ready'; public $errors = array(); public $reads = 0;
     public function status() { ++$this->reads; return array( 'state' => $this->state, 'errors' => $this->errors ); }
-    public function ensure_installed() { throw new RuntimeException( 'Notice attempted setup' ); }
+    public function ensure_installed() { ++$this->reads; throw new RuntimeException( 'Notice attempted setup' ); }
 };
 $profile = clone $state;
 foreach ( array( 'theme_store' => $themes, 'state_installation' => $state ) as $property => $value ) {
@@ -48,7 +55,7 @@ foreach ( array( 'plugins', 'h5p_page_pjh5pwp-themes', 'settings_page_pjh5pwp-th
     $relevant = in_array( $screen, array( 'plugins', 'h5p_page_pjh5pwp-themes', 'settings_page_pjh5pwp-themes', 'contenu-h5p_page_pjh5pwp-themes' ), true );
     $html = notice_html( $diagnostic );
     notice_check( $relevant === ( strpos( $html, 'notice-warning' ) !== false ), 'Dependency warning screen scope' );
-    if ( $relevant ) { notice_check( strpos( $html, 'Install or restore' ) !== false && strpos( $html, 'is-dismissible' ) === false, 'Unresolved dependency warning is actionable and retained' ); }
+    if ( $relevant ) { notice_check( strpos( $html, 'Install or restore' ) !== false && strpos( $html, 'notice-warning is-dismissible' ) === false, 'Unresolved dependency warning is actionable and retained' ); }
     $reads = $themes->reads + $state->reads + $profile->reads;
     $GLOBALS['pjh5pwp_can_manage'] = false;
     foreach ( array( $diagnostic, $state_notice, $profile_notice ) as $renderer ) { notice_check( notice_html( $renderer ) === '', 'Learner sees no notice' ); }
@@ -71,11 +78,12 @@ foreach ( array( 'plugins', 'plugins-network' ) as $screen ) {
     foreach ( array( false, true ) as $allowed ) {
         $GLOBALS['pjh5pwp_can_manage_network'] = $allowed;
         $reads = $state->reads + $profile->reads;
-        foreach ( array( $diagnostic, $state_notice, $profile_notice ) as $renderer ) { notice_check( $allowed === ( notice_html( $renderer ) !== '' ), 'Network notice requires network plugin capability' ); }
+        notice_check( $allowed === ( notice_html( $diagnostic ) !== '' ), 'Network notice requires network plugin capability' );
+        notice_check(notice_html($state_notice)==='' && notice_html($profile_notice)==='', 'No duplicate unsupported storage notices');
         notice_check( $reads === $state->reads + $profile->reads, 'Multisite notices never open setup storage' );
     }
 }
-$GLOBALS['pjh5pwp_network_admin'] = false; $GLOBALS['pjh5pwp_multisite'] = false; $GLOBALS['pjh5pwp_screen'] = 'plugins';
+$GLOBALS['pjh5pwp_network_admin'] = false; $GLOBALS['pjh5pwp_multisite'] = false; $GLOBALS['pjh5pwp_screen'] = 'settings_page_pjh5pwp-themes';
 $dependency_only = notice_html( $diagnostic );
 foreach ( array( 'owned_state_installation_required', 'owned_state_schema_unsupported', 'owned_state_legacy_unsupported', 'storage_environment_unsupported', 'storage_read_failed' ) as $fault ) {
     $themes->fault = $fault; $state->state = $fault === 'owned_state_legacy_unsupported' ? 'legacy_unsupported' : 'unavailable'; $state->errors = array( $fault );

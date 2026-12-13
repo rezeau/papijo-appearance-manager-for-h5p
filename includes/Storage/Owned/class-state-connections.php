@@ -12,10 +12,10 @@ final class State_Connections {
 	public function open() {
 		list($db, $options) = $this->wordpress->open();
 		try {
-			$thread = $db->thread_id();
+			$session = $db->session_token();
 			Legacy_Guard::verify($db, $options);
 			$table = State_Schema::table_name($GLOBALS['wpdb']->prefix);
-			if (!$thread || $thread !== $db->thread_id()) { throw new Storage_Exception('owned_state_legacy_unverified'); }
+			if (!$session || $session !== $db->session_token()) { throw new Storage_Exception('owned_state_legacy_unverified'); }
 			return array($db, $table);
 		} catch (\Throwable $error) { try { $db->close(); } catch (\Throwable $ignored) {} throw $error; }
 	}

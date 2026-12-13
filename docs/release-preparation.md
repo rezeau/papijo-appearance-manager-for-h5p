@@ -1,11 +1,11 @@
 # Proposed release and GitHub preparation
 
-Phase 5B current identity: **Papijo Appearance Manager for H5P**, version **0.3.2**;
+Phase 6E-1 current candidate: **Papijo Appearance Manager for H5P**, version **0.3.3**;
 distribution slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`.
 The slug is provisional pending WordPress.org reservation. Repository remains
 `rezeau/papijo-h5p-themer-wordpress`. Current source metadata is recorded in
 `docs/development-inputs.json`. Historical procedures, manifests and examples
-below retain their original identity. No installer, deployment or publication is authorized.
+below retain their original identity. Local deterministic candidate packaging only is authorized; no deployment or publication.
 
 > G4 addendum: stable **0.2.0** is prepared locally from accepted 0.2.0-beta.1,
 > with metadata/documentation changes only. See [G4](stage-g4-release.md) and

@@ -1,5 +1,7 @@
 # Stage F2 — fresh-install production storage
 
+Current development lifecycle is superseded by [Phase 6B-1](phase-6b-1-lightweight-activation.md): activation and the Plugins landing page do not inspect or install storage. Explicit setup is available on the plugin administration page. The historical procedure/evidence below is preserved.
+
 Version remains **0.1.1-beta.1**. This working source replaces options-based Theme
 and permission persistence with the F1 owned InnoDB backend. It implements no
 migration. The verified E4 candidate, deployed installations and historical release

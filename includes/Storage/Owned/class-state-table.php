@@ -21,10 +21,10 @@ final class State_Table {
 	}
 	public function read($key) {
 		State_Schema::key($key);
-		list($db, $table, $thread) = $this->open();
+		list($db, $table, $session) = $this->open();
 		try {
 			$row = $this->row($db, $table, $key);
-			$this->same_session($db, $thread, 'storage_read_failed');
+			$this->same_session($db, $session, 'storage_read_failed');
 			return $row === null ? null : $this->decode($row, $key);
 		} finally { $this->close($db); }
 	}
@@ -32,10 +32,10 @@ final class State_Table {
 		State_Schema::key($key);
 		if (($expected_revision !== null && (!is_int($expected_revision) || $expected_revision < 0 || $expected_revision === PHP_INT_MAX)) || !$this->valid($key, $next)) { return false; }
 		$bytes = (new Snapshot_Codec())->encode($next);
-		list($db, $table, $thread) = $this->open();
+		list($db, $table, $session) = $this->open();
 		try {
 			$row = $this->row($db, $table, $key);
-			$this->same_session($db, $thread, 'storage_read_failed');
+			$this->same_session($db, $session, 'storage_read_failed');
 			$before = $row === null ? null : $this->decode($row, $key);
 			if (($row === null) !== ($expected_revision === null) || ($before !== null && $before['revision'] !== $expected_revision)) { return false; }
 			if ($key === State_Schema::THEME) {
@@ -49,7 +49,7 @@ final class State_Table {
 			// A lost acknowledgement must never cause wpdb to reconnect/replay this write.
 			try { $affected = $db->query_once($sql); }
 			catch (\Throwable $error) { throw new Storage_Exception('storage_write_unknown', 'unknown'); }
-			$this->same_session($db, $thread, 'storage_write_unknown', 'unknown');
+			$this->same_session($db, $session, 'storage_write_unknown', 'unknown');
 			if ($affected === 1) { return true; }
 			if ($affected === 0 || ($row === null && $affected === false && $db->error_number() === 1062)) { return false; }
 			if ($affected === false && !in_array($db->error_number(), array(0, 2006, 2013, 2055), true)) { throw new Storage_Exception('storage_write_failed'); }
@@ -58,15 +58,15 @@ final class State_Table {
 	}
 	/** Same bounded live-session lock contract as production Role_Store. */
 	public function with_locked_roles(callable $callback) {
-		list($db, $table, $thread) = $this->open();
+		list($db, $table, $session) = $this->open();
 		try {
 			try { $started = $db->query_once('START TRANSACTION'); }
 			catch (\Throwable $error) { throw new Storage_Exception('owned_state_lock_failed'); }
 			if ($started === false) { throw new Storage_Exception('owned_state_lock_failed'); }
-			$this->same_session($db, $thread, 'owned_state_lock_failed');
+			$this->same_session($db, $session, 'owned_state_lock_failed');
 			$row = $this->row($db, $table, State_Schema::ROLES, true);
 			$state = $row === null ? null : $this->decode($row, State_Schema::ROLES);
-			$this->same_session($db, $thread, 'owned_state_lock_failed');
+			$this->same_session($db, $session, 'owned_state_lock_failed');
 			return $callback($state);
 		} finally {
 			// Read-only role transaction: cleanup cannot mask an acknowledged Profile CAS.
@@ -79,11 +79,11 @@ final class State_Table {
 		try {
 			list($db, $table) = call_user_func($this->connections);
 			State_Schema::identifier($table);
-			$thread = $db->thread_id();
-			if (!$thread) { throw new Storage_Exception('storage_read_failed'); }
+			$session = $db->session_token();
+			if (!$session) { throw new Storage_Exception('storage_read_failed'); }
 			State_Schema::verify($db, $table);
-			$this->same_session($db, $thread, 'storage_read_failed');
-			return array($db, $table, $thread);
+			$this->same_session($db, $session, 'storage_read_failed');
+			return array($db, $table, $session);
 		} catch (\Throwable $error) {
 			if ($db !== null) { $this->close($db); }
 			if ($error instanceof Storage_Exception) { throw $error; }
@@ -106,8 +106,8 @@ final class State_Table {
 	private function valid($key, array $state) {
 		return $key === State_Schema::THEME ? !(new Schema())->validate($state)['errors'] : Role_State::valid($state);
 	}
-	private function same_session($db, $thread, $code, $outcome = 'not_committed') {
-		if (!$thread || $db->thread_id() !== $thread) {
+	private function same_session($db, $session, $code, $outcome = 'not_committed') {
+		if (!$session || $db->session_token() !== $session) {
             // phpcs:ignore WordPress.Security.EscapeOutput.ExceptionNotEscaped -- Private callers supply fixed diagnostic/outcome codes, not HTML; consumers classify them and escape displayed diagnostics. Preserve exact codes for uncertain-write handling.
             throw new Storage_Exception($code, $outcome);
         }

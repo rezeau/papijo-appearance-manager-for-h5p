@@ -2,6 +2,8 @@
 
 > Public documentation projection: machine paths, private evidence references, local host/profile identifiers and verification fingerprints are replaced with placeholders. Technical findings and original checkpoint claims are retained; historical operator commands are records, not current deployment instructions. The private development original is preserved. Use CONTRIBUTING.md for current commands.
 
+Current development lifecycle is superseded by [Phase 6B-1](phase-6b-1-lightweight-activation.md): activation and the Plugins landing page do not inspect or install storage. Explicit setup is available on the plugin administration page. The historical procedure/evidence below is preserved.
+
 Version 0.1.0. Source only; Stage B and Stage C have not been deployed to acceptance.example.test.
 No real acceptance.example.test database was selected or bootstrapped during this work. Stage A
 runtime configuration, SNORDIAN detection, runtime readiness, Theme/Density

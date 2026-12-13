@@ -1,5 +1,7 @@
 # WordPress persistence — Phase 1C-A
 
+Current owned-session behavior is defined by [Phase 6B-3](phase-6b-3-owned-session.md): one initial connection, no reconnection/replay, opaque invalidatable tokens and immediate wpdb server diagnostics. Thread-ID descriptions below are historical design evidence and superseded.
+
 > Historical options-based persistence contract. Current F2 production factories
 > select the [owned-state backend](owned-storage-stage-f2.md). The old adapters
 > remain for regression tests; their InnoDB options checks no longer govern fresh

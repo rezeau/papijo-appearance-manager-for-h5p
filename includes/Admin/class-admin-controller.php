@@ -37,6 +37,7 @@ final class Admin_Controller {
 	private function url() { return menu_page_url(self::SLUG,false); }
 	public function load() {
 		if(!Admin_Service::allowed()) { wp_die(esc_html(Admin_Messages::text('forbidden')),'',array('response'=>403)); return; }
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
 		nocache_headers();
 		if(!isset($_SERVER['REQUEST_METHOD']) || 'POST'!==$_SERVER['REQUEST_METHOD']) { return; }
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Admin_Service::allowed gates access; the dispatched Admin/Role/Permission/Transfer service verifies its operation nonce and schema before writes. POST is unslashed once.
@@ -77,6 +78,7 @@ final class Admin_Controller {
 	}
 	public function render() {
 		if(!Admin_Service::allowed()) { wp_die(esc_html(Admin_Messages::text('forbidden')),'',array('response'=>403)); return; }
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation: string is unslashed, then checked against the exact view allowlist below; never authorizes writes.
 		$view=isset($_GET['pjh5pwp_view']) && is_string($_GET['pjh5pwp_view'])?wp_unslash($_GET['pjh5pwp_view']):'overview';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only selection: string is unslashed and length-bounded; Admin_Service::reference and the renderer resolve it strictly and escape output.

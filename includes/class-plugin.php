@@ -95,17 +95,9 @@ final class Plugin {
             static function () { return get_current_user_id(); }))->register();
 	}
 
-	/** Native activation may install empty Profile storage; failures remain degraded. */
+	/** Activation is inert; administrators explicitly set up storage on the plugin page. */
 	public static function activate( $network_wide = false ) {
-		self::instance()->compatibility()->evaluate();
-		if ( $network_wide || is_multisite() ) {
-			return array( 'state' => 'unavailable', 'errors' => array( 'profile_environment_unsupported' ), 'outcome' => 'not_attempted' );
-		}
-		// Independent of H5P/SNORDIAN admission. Never initialize user records or options.
-		// WordPress alone manages activation records; no failure deactivates the plugin.
-		$profile = self::instance()->profile_installation()->ensure_installed();
-		self::instance()->state_installation()->ensure_installed();
-		return $profile;
+		return array( 'state' => 'not_checked', 'errors' => array(), 'outcome' => 'not_attempted' );
 	}
 
 	public function compatibility() {
