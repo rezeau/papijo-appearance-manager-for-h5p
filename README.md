@@ -1,11 +1,11 @@
 # Papijo Appearance Manager for H5P
 
-Version **0.3.3** addresses the second WordPress.org review corrections.
+Version **0.3.4** addresses the third WordPress.org review: PHP error-reporting calls are removed while sensitive database diagnostics remain protected.
 The distribution directory and text domain are `papijo-appearance-manager-for-h5p`;
 the main file is `papijo-appearance-manager-for-h5p.php`. The slug is provisional
-pending WordPress.org reservation. Phase 6E-3 authorizes publication of the exact accepted 0.3.3 installer.
+pending WordPress.org reservation. Phase 7E authorizes publication of the exact accepted 0.3.4 installer.
 The published 0.3.1 release and its [release notes](docs/release-notes-0.3.1.md)
-remain historical evidence; The exact corrected 0.3.3 ZIP passed maintainer-reported complete Plugin Check (0 errors, 0 warnings) and Chrome Incognito Playground acceptance. See [release notes](docs/release-notes-0.3.3.md).
+remain historical evidence; The exact corrected 0.3.3 ZIP passed maintainer-reported complete Plugin Check (0 errors, 0 warnings) and Chrome Incognito Playground acceptance. The exact 0.3.4 ZIP passed maintainer-reported complete Plugin Check (0 errors, 0 warnings) and Chrome Incognito Playground acceptance with expected dependency/database notices. See the historical [0.3.3 release notes](docs/release-notes-0.3.3.md) and current [0.3.4 notes](docs/release-notes-0.3.4.md).
 
 Historical 0.3.1 acceptance: WordPress 7.2 / H5P 1.17.10 / Firefox manual acceptance
 passed on the WordPress 7.2 acceptance site, per maintainer confirmation.

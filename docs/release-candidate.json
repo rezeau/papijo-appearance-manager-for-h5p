@@ -1,28 +1,21 @@
 {
   "format": 1,
-  "version": "0.3.3",
-  "candidate_stage": "phase6e-3-approved-publication",
-  "public_release": true,
+  "version": "0.3.4",
+  "candidate_stage": "phase7e-approved-publication",
   "publication_approved": true,
-  "deployment_approved": false,
-  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.3.zip",
-  "installer_path": "build/phase6e-2b-4-0.3.3/installer/papijo-appearance-manager-for-h5p-0.3.3.zip",
+  "public_release": true,
+  "deployment_approved": "disposable Phase 6C-2 only",
+  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.4.zip",
+  "installer_path": "build/phase7c-0.3.4/installer/papijo-appearance-manager-for-h5p-0.3.4.zip",
   "installer_files": 101,
-  "installer_bytes": 186718,
-  "installer_sha256": "6f7455125162d0edf705535b0a9361c6c3d49915de0c4647e47b69a52a4d7cd1",
-  "inputs_sha256": "ff7c8c47cce30c1a8c3752be6b0d5c995b466cfcfe38cecbf449296636c501bb",
-  "manual_acceptance": {
-    "accepted_source_version": "0.3.2",
-    "phase6c2_tests_passed": 9,
-    "phase6d2_reactivation_acceptance": "Maintainer approved including manual Firefox acceptance",
-    "independently_reproduced_by_codex": false,
-    "archive_installation_tested": true,
-    "complete_plugin_check": {
-      "errors": 0,
-      "warnings": 0,
-      "evidence": "maintainer-reported complete manual Plugin Check of exact corrected ZIP"
-    },
-    "playground": "Maintainer-reported Chrome Incognito: exact corrected ZIP installed, practically instantaneous activation, expected missing-H5P and unsupported database notices, no visible PHP diagnostics or ineffective storage setup controls"
+  "installer_bytes": 186584,
+  "installer_sha256": "64556655d877916435e647b0d66372106c4ff3e051d2da0098f41f7e91a57a08",
+  "inputs_sha256": "3f096e2f9ec0cfb5101b0d4d9d42c589921be94f8e5a7f2dc77a883ee6fcb550",
+  "prior_source_acceptance": "Phases 7A and 7B approved",
+  "complete_manual_plugin_check": {
+    "errors": 0,
+    "warnings": 0,
+    "evidence": "maintainer-reported complete manual Plugin Check of exact 0.3.4 ZIP"
   },
-  "functional_changes_since_accepted_candidate": false
+  "playground_acceptance": "Maintainer-reported successful Chrome Incognito WordPress Playground acceptance, including expected dependency and unsupported database notices"
 }

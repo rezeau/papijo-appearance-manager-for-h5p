@@ -102,9 +102,9 @@ class ReleaseTests(unittest.TestCase):
 
     def test_real_source_audit_does_not_create_archive(self):
         # Real source is only audited, never passed to archive_bytes/build.
-        files, manifest = packaging.audit(ROOT, '0.3.3')
+        files, manifest = packaging.audit(ROOT, '0.3.4')
         self.assertEqual(101, len(files))
-        self.assertEqual('0.3.3', manifest['version'])
+        self.assertEqual('0.3.4', manifest['version'])
         self.assertEqual(['6.5', '7.4'], [manifest['requires_wordpress'], manifest['requires_php']])
 
     def test_candidate_metadata_and_requested_acknowledgments(self):
@@ -247,7 +247,7 @@ class ReleaseTests(unittest.TestCase):
         self.assertEqual('fe3ad9c83d66eef9b9f517b33e0ec52ab0ceee44f023bd70dff32c414394e2a7',
                          common.digest(('\n'.join(f['path'] for f in frozen['files']) + '\n').encode()))
         working = json.loads((ROOT / 'docs/development-inputs.json').read_text(encoding='utf-8'))
-        self.assertEqual(packaging.audit(ROOT, '0.3.3')[1], working)
+        self.assertEqual(packaging.audit(ROOT, '0.3.4')[1], working)
         self.assertNotEqual(working['inputs_sha256'], frozen['inputs_sha256'])
         self.assertFalse(candidate['github_prerelease'])
         self.assertFalse(candidate['runtime_behavior_changed'])

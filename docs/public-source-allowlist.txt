@@ -70,6 +70,10 @@ docs/phase-6e-2a-exact-candidate-installation.md
 docs/phase-6e-2b-1-plugin-check-investigation.md
 docs/phase-6e-2b-2-necessary-error-handling.md
 docs/phase-6e-3-publication.md
+docs/phase-7a-remove-error-reporting.md
+docs/phase-7b-native-wordpress-validation.md
+docs/phase-7c-release-candidate.md
+docs/phase-7e-publication.md
 docs/profile-storage-stage-b.md
 docs/profile-storage-stage-c.md
 docs/profile-suspension-ux.md
@@ -102,6 +106,7 @@ docs/release-notes-0.2.1.md
 docs/release-notes-0.3.0.md
 docs/release-notes-0.3.1.md
 docs/release-notes-0.3.3.md
+docs/release-notes-0.3.4.md
 docs/release-preparation.md
 docs/release-tooling.md
 docs/release-zip-allowlist.txt

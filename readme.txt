@@ -4,7 +4,7 @@ Tags: h5p, accessibility, themes, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.3
+Stable tag: 0.3.4
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -77,6 +77,9 @@ No external appearance service is used. Appearance requests are sent to the same
 No. Database settings and browser-local preferences are retained.
 
 == Changelog ==
+
+= 0.3.4 =
+- Remove PHP error-reporting calls while retaining protection against sensitive database diagnostics.
 
 = 0.3.3 =
 - Keep activation lightweight without synchronous storage setup.

@@ -1,6 +1,6 @@
 # Proposed release and GitHub preparation
 
-Phase 6E-1 current candidate: **Papijo Appearance Manager for H5P**, version **0.3.3**;
+Phase 7C current candidate: **Papijo Appearance Manager for H5P**, version **0.3.4**;
 distribution slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`.
 The slug is provisional pending WordPress.org reservation. Repository remains
 `rezeau/papijo-h5p-themer-wordpress`. Current source metadata is recorded in

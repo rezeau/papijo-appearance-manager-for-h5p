@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Papijo Appearance Manager for H5P
  * Description: Customize supported H5P activities with Themes and independent Density preferences.
- * Version: 0.3.3
+ * Version: 0.3.4
  * Requires at least: 6.5
  * Requires PHP: 7.4
  * Author: Joseph Rézeau (papijo)
@@ -61,7 +61,7 @@ add_filter( 'validate_plugin_requirements', static function ( $result, $plugin )
 }, 10, 2 );
 unset( $pjh5pwp_legacy, $pjh5pwp_duplicate );
 
-define( 'PJH5PWP_VERSION', '0.3.3' );
+define( 'PJH5PWP_VERSION', '0.3.4' );
 define( 'PJH5PWP_FILE', __FILE__ );
 
 require_once __DIR__ . '/includes/Compatibility/class-wordpress-environment.php';

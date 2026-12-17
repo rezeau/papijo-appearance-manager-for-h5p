@@ -1,6 +1,6 @@
 # Offline release tooling
 
-Current release candidate: **0.3.3**, Papijo Appearance Manager for H5P; use `--expect-version 0.3.3` and `development-inputs.json`. The distribution slug `papijo-appearance-manager-for-h5p` is provisional pending WordPress.org reservation. The policy remains 101 files. Phase 6E-3 authorizes publication of the exact Phase 6E-2B-4 ZIP without rebuilding.
+Current release candidate: **0.3.4**, Papijo Appearance Manager for H5P; use `--expect-version 0.3.4` and `development-inputs.json`. The distribution slug `papijo-appearance-manager-for-h5p` is provisional pending WordPress.org reservation. The policy remains 101 files. Phase 7E authorizes sanitized public source publication and upload of the exact validated Phase 7C ZIP without rebuilding.
 
 Historical maintenance candidate: **0.2.1**. See [release notes](release-notes-0.2.1.md). The v0.2.0 procedures and historical evidence below are retained. For 0.2.1 use `--expect-version 0.2.1`; database/lifecycle suites are excluded under the no-database-changes constraint. No candidate installation or publication is authorized.
 
@@ -40,7 +40,7 @@ backups, database snapshots and generated artifacts.
 ## Read-only input audit
 
 ```text
-python -B tools/package_release.py audit --expect-version 0.3.3
+python -B tools/package_release.py audit --expect-version 0.3.4
 ```
 
 This checks all 101 working-source files, exact production inventory (including unreviewed files

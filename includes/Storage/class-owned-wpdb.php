@@ -19,8 +19,6 @@ final class Owned_WPDB extends \wpdb {
 	public function __construct( $user, $password, $database, $host ) {
 		$this->session = new \stdClass();
 		$this->suppress_errors( true );
-		// phpcs:ignore PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall, WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting -- Read the caller mask without changing it so finally can restore it after bootstrap failures.
-		$reporting = error_reporting();
 		// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- Intercept sensitive constructor warnings/notices as constant failures; finally restores the previous handler.
 		set_error_handler( static function () { throw new Storage_Exception( 'storage_read_failed' ); }, E_WARNING | E_NOTICE | E_USER_WARNING | E_USER_NOTICE );
 		try {
@@ -30,8 +28,7 @@ final class Owned_WPDB extends \wpdb {
 		catch ( \Throwable $error ) {
 			try { $this->close(); } catch ( \Throwable $ignored ) {}
 			throw new Storage_Exception( 'storage_read_failed' );
-		// phpcs:ignore PluginCheck.CodeAnalysis.PHPErrorReporting.DirectErrorReportingCall, WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting -- Restore only the captured caller mask if bootstrap or cleanup changed it; do not select a new reporting policy.
-		} finally { restore_error_handler(); error_reporting( $reporting ); }
+		} finally { restore_error_handler(); }
 	}
 	/** Exactly one connection attempt for this object, including bootstrap. */
 	public function db_connect( $allow_bail = true ) {

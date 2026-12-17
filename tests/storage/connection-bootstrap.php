@@ -31,9 +31,11 @@ foreach(array('warning','php-warning','exception','bail','not-ready','cleanup-wa
     try{$db=new Papijo\H5PThemerWordPress\Storage\Owned_WPDB('user','password','database','host');}
     catch(Papijo\H5PThemerWordPress\Storage\Storage_Exception $error){$failure=$error->getMessage();}
     $output=ob_get_clean();$restored=set_error_handler($handler);restore_error_handler();
-    if($output!==''||$seen!==0||$restored!==$handler||error_reporting()!==$reporting||ini_get('display_errors')!==$display||!WP_DEBUG||!WP_DEBUG_DISPLAY){throw new RuntimeException('Output/global handler/debug changed: '.$mode);}
+    // External bootstrap changes now persist; the wrapper never reads or writes the mask.
+    $expectedReporting=$mode==='reporting-warning'?0:$reporting;
+    if($output!==''||$seen!==0||$restored!==$handler||error_reporting()!==$expectedReporting||ini_get('display_errors')!==$display||!WP_DEBUG||!WP_DEBUG_DISPLAY){throw new RuntimeException('Output/global handler/debug changed: '.$mode);}
     if($mode==='success'){if($failure!==null||!$db->ready||!$db->suppressed){throw new RuntimeException('Success mismatch');}$db->close();}
     elseif($failure!=='storage_read_failed'||wpdb::$closed===$closed){throw new RuntimeException('Unsanitized failure or missing cleanup: '.$mode);}
-    restore_error_handler();$checks+=2;
+    restore_error_handler();error_reporting($reporting);$checks+=2; // Test isolation only.
 }
 echo 'PASS connection bootstrap: '.$checks." checks; WP_DEBUG enabled.\n";

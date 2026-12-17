@@ -301,9 +301,9 @@
       "sha256": "50eeade08f550cdeec1baf6ddea8c94f81831567e71567818908d097fabba371"
     },
     {
-      "bytes": 5415,
+      "bytes": 4812,
       "path": "includes/Storage/class-owned-wpdb.php",
-      "sha256": "b0ff024120628a17d0cbdf33b49e537e7b84698d3271f2ab393c2ec3a0737998"
+      "sha256": "056e18f9c96b73d7bdaee281848e2787ba7e153a3704b78541c8f2a643caf4b8"
     },
     {
       "bytes": 2741,
@@ -493,7 +493,7 @@
     {
       "bytes": 4274,
       "path": "papijo-appearance-manager-for-h5p.php",
-      "sha256": "bc412fc791f0e66e1ef9027253fadf72dc19eca8d7a60a1047feadb75376f4cd"
+      "sha256": "3b91721746d3dedead1e601ca1dcf170bc649d04a1f1654964639d3a10b639bd"
     },
     {
       "bytes": 14381,
@@ -501,15 +501,15 @@
       "sha256": "16195cd52281a34d2d59132fc2ddc69158ac5edcbf52f139b4c44fc951ead65a"
     },
     {
-      "bytes": 4167,
+      "bytes": 4283,
       "path": "readme.txt",
-      "sha256": "1b46ab791a7ca91da8cdb2abcb4de7233a260437469384a3945b982007cd77fa"
+      "sha256": "77471f1bf19a81da16a30e8606d148910677d69c761d973d5d53d18aac3cb5c6"
     }
   ],
   "format": 1,
-  "inputs_sha256": "ff7c8c47cce30c1a8c3752be6b0d5c995b466cfcfe38cecbf449296636c501bb",
+  "inputs_sha256": "3f096e2f9ec0cfb5101b0d4d9d42c589921be94f8e5a7f2dc77a883ee6fcb550",
   "requires_php": "7.4",
   "requires_wordpress": "6.5",
   "slug": "papijo-appearance-manager-for-h5p",
-  "version": "0.3.3"
+  "version": "0.3.4"
 }

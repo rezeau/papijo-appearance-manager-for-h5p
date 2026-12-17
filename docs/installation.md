@@ -1,10 +1,10 @@
-# Installation and updates — 0.3.3 release candidate
+# Installation and updates — 0.3.4 release candidate
 
 ## Historical identity transition (Phase 5B; retained checkpoint)
 
 At the Phase 5B checkpoint the development identity was **Papijo Appearance Manager for H5P**, version **0.3.2**;
 slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`.
-The slug remains provisional pending WordPress.org reservation. That checkpoint did not authorize an installer. Current 0.3.3 candidate metadata
+The slug remains provisional pending WordPress.org reservation. That checkpoint did not authorize an installer. Current 0.3.4 candidate metadata
 is recorded in `development-inputs.json` and `release-candidate.json`.
 Published 0.3.1 release files and historical evidence remain unchanged.
 
@@ -63,8 +63,9 @@ Eligibility does not prove connectivity or storage readiness. Eligible connectio
 failures produce sanitized feedback on the explicit setup page; retry remains
 available after checking access with the host. Absent storage continues to offer
 explicit setup. Constructor/bootstrap PHP warnings and notices become constant
-failure codes, cleanup is attempted, and the previous error handler/reporting level
-is restored. WP_DEBUG and display settings are not disabled or changed.
+failure codes, cleanup is attempted, and the previous error handler is restored. Phase 7A removes reporting-mask capture and
+restoration: the wrapper no longer reads or writes PHP reporting configuration.
+External bootstrap callbacks are responsible for any reporting changes they make. WP_DEBUG and display settings are not disabled or changed.
 There is no new initial connection deadline. Phase 6B-3 forbids reconnection/replay for the entire owned session; see
 [the session contract](phase-6b-3-owned-session.md). See [the implementation record](phase-6b-2-database-eligibility.md).
 
