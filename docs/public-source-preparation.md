@@ -1,5 +1,8 @@
 # Complete public development repository
 
+Current publication preparation: 0.3.5, repository `rezeau/papijo-appearance-manager-for-h5p`, 107 installer files. Expanded public membership includes the accepted initialization, Dark/DragText and optional uninstall features and their focused tests/docs. Final RC2 artifact is frozen; maintainer reports manual acceptance and final Plugin Check passed. The older phase descriptions below are historical records and do not authorize publication.
+
+
 Phase 5B current identity: **Papijo Appearance Manager for H5P**, version **0.3.2**;
 distribution slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`.
 The slug is provisional pending WordPress.org reservation. Repository remains

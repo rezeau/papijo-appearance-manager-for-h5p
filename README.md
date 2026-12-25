@@ -1,21 +1,13 @@
 # Papijo Appearance Manager for H5P
 
-Version **0.3.4** addresses the third WordPress.org review: PHP error-reporting calls are removed while sensitive database diagnostics remain protected.
-The distribution directory and text domain are `papijo-appearance-manager-for-h5p`;
-the main file is `papijo-appearance-manager-for-h5p.php`. The slug is provisional
-pending WordPress.org reservation. Phase 7E authorizes publication of the exact accepted 0.3.4 installer.
-The published 0.3.1 release and its [release notes](docs/release-notes-0.3.1.md)
-remain historical evidence; The exact corrected 0.3.3 ZIP passed maintainer-reported complete Plugin Check (0 errors, 0 warnings) and Chrome Incognito Playground acceptance. The exact 0.3.4 ZIP passed maintainer-reported complete Plugin Check (0 errors, 0 warnings) and Chrome Incognito Playground acceptance with expected dependency/database notices. See the historical [0.3.3 release notes](docs/release-notes-0.3.3.md) and current [0.3.4 notes](docs/release-notes-0.3.4.md).
+Version **0.3.5** is prepared for public release after maintainer-reported upgrade, functional and compliance acceptance from published 0.3.4. Publication is pending approval. See [release notes](docs/release-notes-0.3.5.md).
+The plugin identity, directory, entry point and text domain remain `papijo-appearance-manager-for-h5p`.
 
-Historical 0.3.1 acceptance: WordPress 7.2 / H5P 1.17.10 / Firefox manual acceptance
-passed on the WordPress 7.2 acceptance site, per maintainer confirmation.
+This update improves Dark Theme and official DragText compatibility, adds one explicit initialization action with safe partial setup recovery and clearer guidance, and offers optional database cleanup on uninstall. Cleanup remains disabled by default.
 
-Development lifecycle (Phase 6B-1): activation is inert. The Plugins page links to
-**Open appearance and storage setup** without probing storage. On the plugin page,
-use **Retry State storage setup** and **Retry Profile storage setup** when offered,
-then initialize the absent Theme library. Ready existing installations need no
-setup; reactivation preserves saved data. See [installation](docs/installation.md)
-and the [Phase 6B-1 record](docs/phase-6b-1-lightweight-activation.md).
+An ordinary same-slug update from 0.3.4 needs no migration or reinitialization. Existing Themes, publication, defaults, permissions and preferences are retained. Activation stays inert. The Plugins screen provides **Appearance Manager — Setup & settings** without storage probes. Fresh installations use **Initialize Appearance Manager**; partial installations use **Complete initialization** when safe. See [installation and upgrade guidance](docs/installation.md).
+
+Historical implementation notes follow; prior release artifacts and evidence remain unchanged.
 Phase 6B-2 adds shared local database eligibility checks: unsupported environments
 receive one requirements notice and no ineffective storage setup controls. Eligible
 connection failures remain distinct from missing storage. See the
@@ -85,7 +77,7 @@ and brief initial anonymous styling delay remain; no unrelated readiness fix is 
 See [installation](docs/installation.md), [appearance guide](docs/appearance-guide.md),
 [administration](docs/administration.md) and [0.3.1 release notes](docs/release-notes-0.3.1.md).
 Use the dedicated installer ZIP rather than a GitHub-generated source archive.
-Deactivation and deletion preserve plugin-owned data; no automatic uninstall erasure.
+Deactivation preserves plugin-owned data. Deletion preserves it by default; administrators can explicitly enable optional database cleanup in the Uninstallation section. See [uninstallation](docs/uninstallation.md) for safeguards and limitations.
 
 Historical 0.3.0 acceptance: the maintainer reports all **13 Firefox acceptance tests and both interface refinement
 tests passed** on accepted 0.3.0-dev.1. These were user-performed tests; Codex did not

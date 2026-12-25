@@ -6,7 +6,7 @@ use Papijo\H5PThemerWordPress\Compatibility\Runtime_Policy;
 final class Theme_Attachment {
 
 	const HANDLE = 'pjh5pwp-theme-controller';
-	const ASSET_VERSION = '0.3.1';
+	const ASSET_VERSION = 'dragtext-dark-idle-1';
 	const ANONYMOUS_HANDLE = 'pjh5pwp-anonymous-controller';
 	private $playback;
 	private $enabled;
@@ -62,7 +62,7 @@ final class Theme_Attachment {
 		$this->selected_mode=$this->delivery_mode();
 		if ($this->selected_mode==='anonymous') {
 			wp_enqueue_style('pjh5pwp-anonymous-selector',plugins_url('assets/css/anonymous-selector.css',PJH5PWP_FILE),array(),'0.3.1');
-			wp_enqueue_script(self::ANONYMOUS_HANDLE,plugins_url('assets/js/anonymous-controller.js',PJH5PWP_FILE),array(),'0.3.1',false);
+			wp_enqueue_script(self::ANONYMOUS_HANDLE,plugins_url('assets/js/anonymous-controller.js',PJH5PWP_FILE),array(),self::ASSET_VERSION,false);
 			return;
 		}
 		wp_enqueue_style( 'pjh5pwp-runtime-readiness', plugins_url( 'assets/css/runtime-readiness.css', PJH5PWP_FILE ), array(), self::ASSET_VERSION );

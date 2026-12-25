@@ -19,7 +19,8 @@ final class Palette_Resolver {
 			return array( 'data' => array( 'kind' => 'core', 'id' => null, 'label' => 'H5P Core defaults', 'colors' => array(), 'unsupported_properties' => array() ), 'errors' => array() );
 		}
 		if ( 'builtin' === $identity['kind'] ) {
-			$preset = ( new Preset_Catalog() )->get( $identity['id'], $identity['version'] );
+			// Built-in selections follow current corrections; custom bases below stay exact.
+			$preset = ( new Preset_Catalog() )->current( $identity['id'] );
 			$preset['data'] = array( 'kind' => 'builtin' ) + $preset['data'];
 			unset( $preset['data']['density'] );
 			return $preset;

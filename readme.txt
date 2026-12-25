@@ -4,7 +4,7 @@ Tags: h5p, accessibility, themes, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.4
+Stable tag: 0.3.5
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -45,7 +45,7 @@ When SNORDIAN's H5P Themer is active, Papijo's runtime appearance and Profile co
 1. Install and activate the official H5P plugin.
 2. Install and activate Papijo Appearance Manager for H5P.
 3. Open H5P Content > Papijo Appearance Manager for H5P (or Settings > Papijo Appearance Manager for H5P when the fallback menu is used).
-4. Use Retry State storage setup and Retry Profile storage setup if offered, then Initialize Theme storage if requested. Activation and the Plugins page do not check or create storage.
+4. On a fresh installation, click Initialize Appearance Manager. For partial setup, use Complete initialization when offered. Existing initialized installations need no setup. Activation and the Plugins page do not check or create storage.
 5. Configure Themes, defaults and user permissions.
 
 Unsupported database environments display storage requirements without setup buttons. Storage requires standard single-site MySQL/MariaDB wpdb, mysqli and nonpersistent connections, without database drop-ins or routing. Existing data is preserved.
@@ -74,9 +74,16 @@ No external appearance service is used. Appearance requests are sent to the same
 
 = Are settings deleted when the plugin is removed? =
 
-No. Database settings and browser-local preferences are retained.
+By default, database settings and browser-local preferences are retained. Administrators can explicitly enable deletion of Appearance Manager database data under Uninstallation before deleting the plugin. H5P content, libraries and results are unaffected. Browser-local preferences are not deleted.
 
 == Changelog ==
+
+= 0.3.5 =
+- Improve built-in Dark colors and compatibility with official DragText activities.
+- Set up fresh installations with one Initialize Appearance Manager button; safely complete partial setup.
+- Provide clearer component status, failure guidance and a Setup & settings plugin link.
+- Offer optional deletion of Appearance Manager database data on uninstall; preserve data by default.
+- Simplify unsupported-database guidance and update the source repository link.
 
 = 0.3.4 =
 - Remove PHP error-reporting calls while retaining protection against sensitive database diagnostics.
@@ -100,4 +107,4 @@ Licensed under GPL-3.0-or-later.
 Third-party licenses and acknowledgments are included in the plugin distribution.
 
 Source code and detailed documentation:
-https://github.com/rezeau/papijo-h5p-themer-wordpress
+https://github.com/rezeau/papijo-appearance-manager-for-h5p

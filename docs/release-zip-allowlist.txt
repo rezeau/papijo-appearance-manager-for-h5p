@@ -15,11 +15,14 @@ includes/Admin/class-admin-service.php
 includes/Admin/class-admin-view.php
 includes/Admin/class-diagnostic-notices.php
 includes/Admin/class-import-review.php
+includes/Admin/class-initialization-panel.php
+includes/Admin/class-initialization.php
 includes/Admin/class-theme-preview.php
 includes/Admin/class-transfer-admin.php
 includes/Admin/class-transfer-download.php
 includes/Admin/class-transfer-upload.php
 includes/Admin/class-transfer-view.php
+includes/Admin/class-uninstallation-preference.php
 includes/Anonymous/class-appearance-endpoint.php
 includes/Anonymous/class-permission.php
 includes/Anonymous/class-player-grants.php
@@ -81,6 +84,7 @@ includes/Transfer/class-import-service.php
 includes/Transfer/class-import-storage-compatibility.php
 includes/Transfer/class-json-decoder.php
 includes/Transfer/class-theme-json.php
+includes/Uninstall/class-cleanup.php
 includes/administration.php
 includes/class-plugin.php
 includes/owned-storage.php
@@ -97,5 +101,7 @@ languages/README.md
 licenses/GPL-2.0.txt
 licenses/MIT-H5P-THEME-PICKER.txt
 papijo-appearance-manager-for-h5p.php
+presets/appearance-manager-dark-1.php
 presets/moodle-478fed30d2a4.php
 readme.txt
+uninstall.php

@@ -5,20 +5,23 @@
 namespace Papijo\H5PThemerWordPress\Admin;
 final class Admin_Controller {
 	const SLUG = 'pjh5pwp-themes';
+	private $setup_factory;
+	private function setup() { return call_user_func($this->setup_factory); }
 	private $factory;
 	private $hook = '';
 	private $posted = array();
 	private $errors = array();
 	private $role_result = '';
 	private $anonymous_result = '';
+	private $uninstallation_result = '';
 	private $roles;
 	private $transfers;
 	private $download;
 	private $transfer_result = array();
 	private $transfer_view = '';
 	private function roles() { if(!$this->roles){$this->roles=new \Papijo\H5PThemerWordPress\Role\Role_Service();}return $this->roles; }
-	public function __construct( callable $factory, $roles = null, ?callable $transfers = null, ?callable $download = null ) {
-		$this->factory=$factory; $this->roles=$roles; $this->transfers=$transfers;
+	public function __construct( callable $factory, $roles = null, ?callable $transfers = null, ?callable $download = null, ?callable $setup = null ) {
+		$this->setup_factory=$setup; $this->factory=$factory; $this->roles=$roles; $this->transfers=$transfers;
 		$this->download=$download ?: static function( $contract ) { Transfer_Download::send($contract); exit; };
 	}
 	public function register() {
@@ -37,7 +40,6 @@ final class Admin_Controller {
 	private function url() { return menu_page_url(self::SLUG,false); }
 	public function load() {
 		if(!Admin_Service::allowed()) { wp_die(esc_html(Admin_Messages::text('forbidden')),'',array('response'=>403)); return; }
-		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
 		nocache_headers();
 		if(!isset($_SERVER['REQUEST_METHOD']) || 'POST'!==$_SERVER['REQUEST_METHOD']) { return; }
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Admin_Service::allowed gates access; the dispatched Admin/Role/Permission/Transfer service verifies its operation nonce and schema before writes. POST is unslashed once.
@@ -45,6 +47,17 @@ final class Admin_Controller {
 		// A truncated/oversized PHP POST must not fall through to another operation.
 		if(!$this->posted) { $this->errors=array('upload_or_post_limit'); return; }
 		$op=$this->posted['pjh5pwp_op']??null;
+		if ($op === 'initialize_appearance' && $this->setup_factory) {
+			$feedback = array();
+			$result = Initialization_Panel::submit($this->posted, $this->setup(), $feedback);
+			$args = array('pjh5pwp_setup'=>$result);
+			if ($feedback) { $args['pjh5pwp_setup_component']=$feedback['component']; $args['pjh5pwp_setup_code']=$feedback['code']; }
+			wp_safe_redirect(add_query_arg($args, admin_url('admin.php?page='.self::SLUG)),303); exit;
+		}
+		if ($op === 'uninstallation_preference') {
+			$this->uninstallation_result = (new Uninstallation_Preference())->submit($this->posted); return;
+		}
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
 		if(is_string($op) && in_array($op,array('export','import_preview','import_commit'),true)) {
 			$this->transfer_view='export'===$op?'overview':'import';
 			// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Transfer_Admin::submit verifies capability, operation nonce and snapshot context before export/import; Transfer_Upload validates PHP upload metadata and bounded file bytes.
@@ -76,9 +89,22 @@ final class Admin_Controller {
 			wp_safe_redirect(add_query_arg($args,$this->url()),303); exit;
 		}
 	}
+	/** Display hints only; reject normalization changes before exact allowlist validation. */
+	private static function feedback_parameter($name) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only feedback hint; never authorizes writes or establishes storage readiness.
+		if (!isset($_GET[$name]) || !is_string($_GET[$name])) { return null; }
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only feedback hint; normalized once, then rejected if changed and checked against exact allowlists by the caller.
+		$value = sanitize_text_field(wp_unslash($_GET[$name]));
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- Compare original bytes only to reject any normalization change; this raw value is never returned or rendered.
+		return $value === $_GET[$name] ? $value : null;
+	}
 	public function render() {
 		if(!Admin_Service::allowed()) { wp_die(esc_html(Admin_Messages::text('forbidden')),'',array('response'=>403)); return; }
-		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
+		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) {
+			$html = (new Uninstallation_Preference())->render($this->url(),$this->uninstallation_result);
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Uninstallation_Preference::render escapes text, form URL, nonce and attributes while composing trusted form HTML.
+			echo $html; return;
+		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation: string is unslashed, then checked against the exact view allowlist below; never authorizes writes.
 		$view=isset($_GET['pjh5pwp_view']) && is_string($_GET['pjh5pwp_view'])?wp_unslash($_GET['pjh5pwp_view']):'overview';
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only selection: string is unslashed and length-bounded; Admin_Service::reference and the renderer resolve it strictly and escape output.
@@ -90,7 +116,17 @@ final class Admin_Controller {
 			$op=$this->posted['pjh5pwp_op'];
 			$view=in_array($op,array('create','edit','duplicate','delete'),true)?$op:'overview'; $source=$this->posted['source'];
 		}
+		// Display hint only: current storage status always determines readiness and available actions.
+		$attempt = self::feedback_parameter('pjh5pwp_setup');
+		$attempt = is_string($attempt) && in_array($attempt,array('ready','failed','unknown','blocked','incomplete','request'),true) ? $attempt : '';
+		if ($this->setup_factory) {
+			$feedback = Initialization_Panel::feedback(self::feedback_parameter('pjh5pwp_setup_component'), self::feedback_parameter('pjh5pwp_setup_code'));
+			$html = Initialization_Panel::render($this->setup()->status(),$this->url(),$attempt,$feedback);
+			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Initialization_Panel::render escapes text, URLs, nonce and attributes; feedback is restricted to fixed component/code allowlists.
+			echo $html;
+		}
 		$status=call_user_func($this->factory)->status();
+		if ($this->setup_factory && $status['state'] !== 'ready') { $status['errors']=array(); }
 		if('import'===$view) {
             $this->transfer_result['errors']=$this->errors;
             $html=(new Transfer_View($this->url()))->import_page($status,$this->transfer_result);
@@ -117,6 +153,9 @@ final class Admin_Controller {
             echo $html;
             $html=(new \Papijo\H5PThemerWordPress\Anonymous\Permission())->render($this->url(),$this->anonymous_result);
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Permission::render escapes translated text, the action URL and nonce; remaining form markup is fixed.
+            echo $html;
+            $html=(new Uninstallation_Preference())->render($this->url(),$this->uninstallation_result);
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Uninstallation_Preference escapes translated strings, URL and nonce in fixed form markup.
             echo $html;
         }
 	}

@@ -1,0 +1,21 @@
+{
+  "format": 1,
+  "version": "0.3.4",
+  "candidate_stage": "phase7e-approved-publication",
+  "publication_approved": true,
+  "public_release": true,
+  "deployment_approved": "disposable Phase 6C-2 only",
+  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.4.zip",
+  "installer_path": "build/phase7c-0.3.4/installer/papijo-appearance-manager-for-h5p-0.3.4.zip",
+  "installer_files": 101,
+  "installer_bytes": 186584,
+  "installer_sha256": "64556655d877916435e647b0d66372106c4ff3e051d2da0098f41f7e91a57a08",
+  "inputs_sha256": "3f096e2f9ec0cfb5101b0d4d9d42c589921be94f8e5a7f2dc77a883ee6fcb550",
+  "prior_source_acceptance": "Phases 7A and 7B approved",
+  "complete_manual_plugin_check": {
+    "errors": 0,
+    "warnings": 0,
+    "evidence": "maintainer-reported complete manual Plugin Check of exact 0.3.4 ZIP"
+  },
+  "playground_acceptance": "Maintainer-reported successful Chrome Incognito WordPress Playground acceptance, including expected dependency and unsupported database notices"
+}

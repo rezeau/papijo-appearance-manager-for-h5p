@@ -48,14 +48,12 @@ final class Plugin {
 		$notices = new Diagnostic_Notices( $plugin->policy );
 		add_action( 'admin_notices', array( $notices, 'render' ) );
 		add_action( 'network_admin_notices', array( $notices, 'render' ) );
-		$profile_storage = new \Papijo\H5PThemerWordPress\Profile\Profile_Storage_Admin( array( $plugin, 'profile_installation' ) );
-		$profile_storage->register();
-		$state_storage = new \Papijo\H5PThemerWordPress\Storage\Owned\State_Storage_Admin( array( $plugin, 'state_installation' ) );
-		$state_storage->register();
 		$admin = new \Papijo\H5PThemerWordPress\Admin\Admin_Controller( static function () use ( $plugin ) {
 			return new \Papijo\H5PThemerWordPress\Admin\Admin_Service( $plugin->theme_store() );
 		}, null, static function () use ( $plugin ) {
 			return new \Papijo\H5PThemerWordPress\Admin\Transfer_Admin( $plugin->theme_store() );
+		}, null, static function () use ($plugin) {
+			return new \Papijo\H5PThemerWordPress\Admin\Initialization($plugin->state_installation(), $plugin->profile_installation(), $plugin->storage_installation());
 		} );
 		$admin->register();
 		$profiles = new \Papijo\H5PThemerWordPress\Profile\Profile_Service( static function () use ( $plugin ) {

@@ -7,6 +7,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/roles.php';
 require_once __DIR__ . '/Anonymous/class-permission.php';
+require_once __DIR__ . '/Admin/class-uninstallation-preference.php';
 require_once __DIR__ . '/Admin/class-admin-service.php';
 require_once __DIR__ . '/Admin/class-admin-messages.php';
 require_once __DIR__ . '/theme-export.php';
@@ -19,3 +20,6 @@ require_once __DIR__ . '/Admin/class-transfer-download.php';
 require_once __DIR__ . '/Admin/class-theme-preview.php';
 require_once __DIR__ . '/Admin/class-admin-view.php';
 require_once __DIR__ . '/Admin/class-admin-controller.php';
+
+require_once __DIR__ . '/Admin/class-initialization.php';
+require_once __DIR__ . '/Admin/class-initialization-panel.php';

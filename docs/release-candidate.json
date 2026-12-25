@@ -1,21 +1,23 @@
 {
-  "format": 1,
-  "version": "0.3.4",
-  "candidate_stage": "phase7e-approved-publication",
-  "publication_approved": true,
-  "public_release": true,
-  "deployment_approved": "disposable Phase 6C-2 only",
-  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.4.zip",
-  "installer_path": "build/phase7c-0.3.4/installer/papijo-appearance-manager-for-h5p-0.3.4.zip",
-  "installer_files": 101,
-  "installer_bytes": 186584,
-  "installer_sha256": "64556655d877916435e647b0d66372106c4ff3e051d2da0098f41f7e91a57a08",
-  "inputs_sha256": "3f096e2f9ec0cfb5101b0d4d9d42c589921be94f8e5a7f2dc77a883ee6fcb550",
-  "prior_source_acceptance": "Phases 7A and 7B approved",
-  "complete_manual_plugin_check": {
-    "errors": 0,
-    "warnings": 0,
-    "evidence": "maintainer-reported complete manual Plugin Check of exact 0.3.4 ZIP"
+  "candidate_stage": "final-artifact-public-release-preparation",
+  "complete_plugin_check": {
+    "evidence": "Maintainer-reported final WordPress Plugin Check on installed RC2 candidate",
+    "result": "Checks complete. No errors found."
   },
-  "playground_acceptance": "Maintainer-reported successful Chrome Incognito WordPress Playground acceptance, including expected dependency and unsupported database notices"
+  "database_migration_required": false,
+  "deployment_approved": false,
+  "format": 1,
+  "inputs_sha256": "eaa2d8cd9ae6772ecccdf7fc1b87f9b69f9c944db34fac2d035683fe046c8f39",
+  "installer_bytes": 200010,
+  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.5.zip",
+  "installer_files": 107,
+  "installer_path": "build/rc2-0.3.5/installer/papijo-appearance-manager-for-h5p-0.3.5.zip",
+  "installer_sha256": "803b8c179a68a6825e2bc33419e9ee2532dc50c684e439215ff5f1eee2be0360",
+  "manual_upgrade_acceptance": "Maintainer reports all manual upgrade, functional and compliance acceptance stages passed.",
+  "public_release": false,
+  "publication_approved": false,
+  "reinitialization_required": false,
+  "reproducible": true,
+  "upgrade_from": "0.3.4",
+  "version": "0.3.5"
 }

@@ -59,7 +59,7 @@ final class Library_Changes {
 		}
 		list( $kind, $id ) = explode( ':', $token, 2 );
 		$reference = array( 'kind' => $kind, 'id' => $id );
-		if ( 'builtin' === $kind ) { $reference['version'] = Preset_Catalog::VERSION; }
+		if ( 'builtin' === $kind ) { $reference['version'] = ( new Preset_Catalog() )->current( $id )['data']['version']; }
 		$resolved = ( new Palette_Resolver() )->resolve( $reference, $state['definitions'] );
 		if ( $resolved['errors'] ) { return $resolved; }
 		$state['publication']['themes'][ $token ] = $visible;

@@ -27,6 +27,6 @@ final class Database_Eligibility {
         if (self::reason() !== '') { throw new Storage_Exception('storage_environment_unsupported'); }
     }
     public static function message() {
-        return __('Storage is unavailable in this database environment. It requires single-site WordPress with standard MySQL/MariaDB wpdb, mysqli, nonpersistent connection settings and no database drop-in or routing. The plugin-owned tables require InnoDB. Check these requirements with your host; existing data is preserved.', 'papijo-appearance-manager-for-h5p');
+        return __('Appearance Manager cannot set up storage with this site\'s current database configuration. Please ask your hosting provider or site administrator to check the plugin\'s database requirements.', 'papijo-appearance-manager-for-h5p');
     }
 }

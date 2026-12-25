@@ -16,6 +16,10 @@ final class Admin_View {
 	public function __construct( $url, ?Theme_Preview $preview = null ) { $this->url = $url; $this->preview = $preview ?: new Theme_Preview(); }
 	private function t( $text ) { return esc_html( $text ); }
 	public function link( $view = 'overview', $source = '' ) { return add_query_arg( array('pjh5pwp_view'=>$view,'pjh5pwp_source'=>$source), $this->url ); }
+	/** URL feedback is informational; current Theme availability remains authoritative. */
+	public static function saved_feedback_allowed($status,$view,$source,$errors,$saved) {
+		return $saved && $status['state'] === 'ready' && !$errors && in_array($view,array('overview','edit'),true) && ($view !== 'edit' || (is_string($source) && strpos($source,'custom:') === 0 && isset($status['data']['definitions'][substr($source,7)])));
+	}
 	public function render( array $status, $view = 'overview', $source = '', array $posted = array(), array $errors = array(), $saved = false ) {
 		if ( ! Admin_Service::allowed() ) { return '<p role="alert">' . esc_html( Admin_Messages::text('forbidden') ) . '</p>'; }
 		$this->posted = $posted; $this->errors = $errors;
@@ -25,9 +29,9 @@ final class Admin_View {
 			if ( 'owned_state_installation_required' === $error ) { continue; }
 			$html .= '<div class="notice notice-error" role="alert"><p>' . esc_html( Admin_Messages::text( $error ) ) . ' <code>' . esc_html( $error ) . '</code></p></div>';
 		}
-		if ( $saved ) { $html .= '<div class="notice notice-success is-dismissible"><p>' . ('edit' === $view ? $this->t( __( 'Theme saved successfully.', 'papijo-appearance-manager-for-h5p' ) ) : $this->t( __( 'Theme library saved.', 'papijo-appearance-manager-for-h5p' ) )) . '</p></div>'; }
+		if ( self::saved_feedback_allowed($status,$view,$source,$errors,$saved) ) { $html .= '<div class="notice notice-success is-dismissible"><p>' . ('edit' === $view ? $this->t( __( 'Theme saved successfully.', 'papijo-appearance-manager-for-h5p' ) ) : $this->t( __( 'Theme library saved.', 'papijo-appearance-manager-for-h5p' ) )) . '</p></div>'; }
 		if ( 'absent' === $status['state'] ) {
-			$html .= '<p>' . esc_html( Admin_Messages::text('storage_absent') ) . '</p>' . $this->start( 'initialize', '', null ) . $this->button( __( 'Initialize theme storage', 'papijo-appearance-manager-for-h5p' ) ) . '</form><h2>' . $this->t( __( 'Immutable built-in themes', 'papijo-appearance-manager-for-h5p' ) ) . '</h2><ul>';
+			$html .= '<p>' . esc_html( Admin_Messages::text('storage_absent') ) . '</p>' . '<h2>' . $this->t( __( 'Immutable built-in themes', 'papijo-appearance-manager-for-h5p' ) ) . '</h2><ul>';
 			foreach ( (new Preset_Catalog())->all()['data'] as $id=>$preset ) { $html .= '<li>' . esc_html($preset['label']) . '</li>'; }
 			return $html . '</ul></div>';
 		}

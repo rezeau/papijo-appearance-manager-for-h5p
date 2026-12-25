@@ -21,7 +21,8 @@ PROFILE = re.compile(r'\b[a-z0-9]{8}\.default(?:-release)?\b')
 
 def public_local_path(match):
     path = match[0].replace('\\', '/')
-    for marker, replacement in [('/papijo-h5p-themer-wordpress', 'PROJECT_ROOT'),
+    for marker, replacement in [('/papijo-appearance-manager-for-h5p', 'PROJECT_ROOT'),
+                                ('/papijo-h5p-themer-wordpress', 'PROJECT_ROOT'),
                                 ('/h5p-themer-v050-integration', 'BACKDROP_REFERENCE_ROOT'),
                                 ('/wp-test', 'WORDPRESS_ROOT')]:
         if marker in path:

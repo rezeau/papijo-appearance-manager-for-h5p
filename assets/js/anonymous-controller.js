@@ -29,6 +29,26 @@
     }
     return out;
   }
+  function dragtextCompatibility(record, enabled) {
+    var q = record.q;
+    // qualify() already cross-checks manifest, integration and root instance libraryInfo.
+    enabled = enabled && q.instance.libraryInfo.machineName === 'H5P.DragText' &&
+      String(q.instance.libraryInfo.majorVersion) === '1' && String(q.instance.libraryInfo.minorVersion) === '10';
+    if (!enabled) {
+      if (record.dragtextStyle) { record.dragtextStyle.remove(); record.dragtextStyle = null; }
+      return;
+    }
+    if (record.dragtextStyle) { return; }
+    var style = q.doc.createElement('style');
+    style.textContent = '.h5p-content[data-content-id="' + q.root.getAttribute('data-content-id') + '"] > .h5p-container.h5p-standalone.h5p-drag-text ' +
+      '.h5p-drag-draggables-container .h5p-draggable[aria-grabbed="false"]' +
+      ':not(:hover):not(:focus):not(:focus-visible):not(:focus-within):not(.hover)' +
+      ':not(.h5p-draggable--dropped):not(.h5p-drag-dropped):not(.h5p-draggable-correct):not(.h5p-draggable-wrong)' +
+      ':not(.h5p-drag-draggable-correct):not(.h5p-drag-draggable-wrong):not(.ui-draggable-disabled)' +
+      '{color:var(--h5p-theme-text-primary);}';
+    record.dragtextStyle = style;
+    q.container.appendChild(style);
+  }
   function validate(b, id, age) {
     if (!exact(b, ['version', 'request_id', 'audience', 'reload_required', 'reason', 'refresh', 'appearance', 'selection']) || b.version !== 1 ||
         b.request_id !== id || !token(id, /^[a-f0-9]{32}$/) || !Number.isFinite(age) || age < 0 || age >= 10000 ||
@@ -39,18 +59,19 @@
     if (b.audience !== 'anonymous' || b.reload_required !== false || b.reason !== null) { return null; }
     var a = b.appearance, s = b.selection;
     if (!exact(s, ['theme', 'density', 'theme_fallback']) || !themeToken(s.theme) || typeof s.theme_fallback !== 'boolean' ||
-        !exact(a, ['admission', 'theme', 'color_declarations', 'density']) || !exact(a.admission, ['permitted', 'reason']) ||
+        !exact(a, ['admission', 'theme', 'color_declarations', 'density'].concat(Object.prototype.hasOwnProperty.call(a, 'dragtext_dark_idle') ? ['dragtext_dark_idle'] : [])) || !exact(a.admission, ['permitted', 'reason']) ||
         a.admission.permitted !== true || a.admission.reason !== null || !exact(a.theme, ['source', 'kind', 'id', 'version']) ||
         ['personal', 'global', 'core'].indexOf(a.theme.source) < 0 || !exact(a.density, ['selection', 'preserve_native']) ||
         ['original', 'small', 'medium', 'large'].indexOf(a.density.selection) < 0 || s.density !== a.density.selection ||
         a.density.preserve_native !== (a.density.selection === 'original')) { return null; }
+    if (a.dragtext_dark_idle !== undefined && typeof a.dragtext_dark_idle !== 'boolean') { return null; }
     var palette = colors(a.color_declarations), t = a.theme;
     if (!palette) { return null; }
     if (t.kind === 'core') { if (t.id !== null || t.version !== null || a.color_declarations !== '') { return null; } }
     else if (t.kind === 'builtin') {
-      if (['daylight', 'lavender', 'mint', 'sunset', 'dark'].indexOf(t.id) < 0 || t.version !== 'moodle-478fed30d2a4' || Object.keys(palette).length !== 33) { return null; }
+      if (['daylight', 'lavender', 'mint', 'sunset', 'dark'].indexOf(t.id) < 0 || !(t.version === 'moodle-478fed30d2a4' || (t.id === 'dark' && t.version === 'appearance-manager-dark-1')) || Object.keys(palette).length !== 33) { return null; }
     } else if (t.kind !== 'custom' || !token(t.id, /^[a-z][a-z0-9_]{0,63}$/) || t.version !== null) { return null; }
-    return { colors: palette, density: a.density.selection, authenticated: false };
+    return { dragtextDarkIdle: a.dragtext_dark_idle === true, colors: palette, density: a.density.selection, authenticated: false };
   }
   function validMetadata(win, m, gate) {
     if (!exact(gate, ['version', 'endpoint', 'content_id', 'nonce', 'page', 'home', 'player']) || gate.version !== 1 ||
@@ -76,10 +97,11 @@
     }) || !seen.has('site_default') || !b.selection || !seen.has(b.selection.theme) || b.selection.density !== requested.density ||
       (b.selection.theme_fallback ? b.fallback_reason !== 'theme_unavailable' || b.selection.theme !== 'site_default' : b.fallback_reason !== null || b.selection.theme !== requested.theme)) { return null; }
     var a = b.appearance;
-    if (!a || !exact(a.theme, ['source', 'kind', 'id', 'version']) || a.theme.kind !== 'effective' || a.theme.id !== null || a.theme.version !== null) { return null; }
+    if (!a || (a.dragtext_dark_idle !== undefined && typeof a.dragtext_dark_idle !== 'boolean') || !exact(a.theme, ['source', 'kind', 'id', 'version']) || a.theme.kind !== 'effective' || a.theme.id !== null || a.theme.version !== null) { return null; }
     normalized.appearance = { admission: a.admission, color_declarations: a.color_declarations, density: a.density,
+      dragtext_dark_idle: a.dragtext_dark_idle === true,
       theme: { source: a.theme.source, kind: 'custom', id: 'effective', version: null } };
-    if (!exact(a, ['admission', 'theme', 'color_declarations', 'density'])) { return null; }
+    if (!exact(a, ['admission', 'theme', 'color_declarations', 'density'].concat(Object.prototype.hasOwnProperty.call(a, 'dragtext_dark_idle') ? ['dragtext_dark_idle'] : []))) { return null; }
     return validate(normalized, id, age);
   }
   function selectionClient(win, home, changed) {
@@ -313,6 +335,7 @@
     function release() {
       if (!record) { return; }
       var r = record, q = r.q;
+      dragtextCompatibility(r, false);
       // Exact root/instance still identifiable; restoration never targets a replacement.
       if (!same(q, qualify(true))) { record = null; return; }
       var changed = false;
@@ -345,6 +368,7 @@
         if (!descriptor) { return; }
         if (!record) { record = { q: q, owned: Object.create(null), blocked: new Set(), density: null, densityBlocked: false }; }
         var r = record, changed = false;
+        dragtextCompatibility(r, descriptor.dragtextDarkIdle);
         // A changed grant can release colors (Core) without disturbing retained colors/Density.
         Object.keys(r.owned).forEach(function (k) {
           if (!Object.prototype.hasOwnProperty.call(descriptor.colors, k)) { changed = restoreColor(r, k) || changed; }

@@ -55,13 +55,33 @@
     }
     return result;
   }
+  function dragtextCompatibility(record, enabled) {
+    var q = record.q;
+    // qualify() already cross-checks manifest, integration and root instance libraryInfo.
+    enabled = enabled && q.instance.libraryInfo.machineName === 'H5P.DragText' &&
+      String(q.instance.libraryInfo.majorVersion) === '1' && String(q.instance.libraryInfo.minorVersion) === '10';
+    if (!enabled) {
+      if (record.dragtextStyle) { record.dragtextStyle.remove(); record.dragtextStyle = null; }
+      return;
+    }
+    if (record.dragtextStyle) { return; }
+    var style = q.doc.createElement('style');
+    style.textContent = '.h5p-content[data-content-id="' + q.root.getAttribute('data-content-id') + '"] > .h5p-container.h5p-standalone.h5p-drag-text ' +
+      '.h5p-drag-draggables-container .h5p-draggable[aria-grabbed="false"]' +
+      ':not(:hover):not(:focus):not(:focus-visible):not(:focus-within):not(.hover)' +
+      ':not(.h5p-draggable--dropped):not(.h5p-drag-dropped):not(.h5p-draggable-correct):not(.h5p-draggable-wrong)' +
+      ':not(.h5p-drag-draggable-correct):not(.h5p-drag-draggable-wrong):not(.ui-draggable-disabled)' +
+      '{color:var(--h5p-theme-text-primary);}';
+    record.dragtextStyle = style;
+    q.container.appendChild(style);
+  }
   function validate(body, requestId, age) {
     if (!exact(body, ['version', 'request_id', 'refresh', 'appearance']) || body.version !== 1 ||
         body.request_id !== requestId || !matches(requestId, /^[a-f0-9]{32}$/) ||
         !exact(body.refresh, ['max_age_seconds', 'reuse']) || body.refresh.max_age_seconds !== 30 ||
         body.refresh.reuse !== false || !Number.isFinite(age) || age < 0 || age >= 30000) { return null; }
     var a = body.appearance;
-    if (!exact(a, ['admission', 'theme', 'color_declarations', 'density']) ||
+    if (!exact(a, ['admission', 'theme', 'color_declarations', 'density'].concat(Object.prototype.hasOwnProperty.call(a, 'dragtext_dark_idle') ? ['dragtext_dark_idle'] : [])) ||
         !exact(a.admission, ['permitted', 'reason'])) { return null; }
     if (a.admission.permitted === false) {
       return ['snordian_active', 'runtime_policy', 'admission_unavailable', 'appearance_unavailable', 'authentication_changed'].indexOf(a.admission.reason) !== -1 &&
@@ -73,17 +93,18 @@
         !exact(a.density, ['selection', 'preserve_native']) ||
         ['original', 'small', 'medium', 'large'].indexOf(a.density.selection) === -1 ||
         a.density.preserve_native !== (a.density.selection === 'original')) { return null; }
+    if (a.dragtext_dark_idle !== undefined && (typeof a.dragtext_dark_idle !== 'boolean' || (a.dragtext_dark_idle && (a.theme.kind !== 'builtin' || a.theme.id !== 'dark')))) { return null; }
     var theme = a.theme, palette = colors(a.color_declarations);
     if (!palette) { return null; }
     if (theme.kind === 'core') {
       if (theme.id !== null || theme.version !== null || a.color_declarations !== '') { return null; }
     } else if (theme.kind === 'builtin') {
       if (['daylight', 'lavender', 'mint', 'sunset', 'dark'].indexOf(theme.id) === -1 ||
-          theme.version !== 'moodle-478fed30d2a4' || Object.keys(palette).length !== 33) { return null; }
+          !(theme.version === 'moodle-478fed30d2a4' || (theme.id === 'dark' && theme.version === 'appearance-manager-dark-1')) || Object.keys(palette).length !== 33) { return null; }
     } else if (theme.kind === 'custom') {
       if (!matches(theme.id, /^[a-z][a-z0-9_]{0,63}$/) || theme.version !== null) { return null; }
     } else { return null; }
-    return { suspended: false, colors: palette, density: a.density.selection };
+    return { suspended: false, dragtextDarkIdle: a.dragtext_dark_idle === true, colors: palette, density: a.density.selection };
   }
   function expectedAudience(win) {
     var scripts = win.document.querySelectorAll('script[data-pjh5pwp-bootstrap="1"]');
@@ -414,6 +435,7 @@
       record.owned.delete(name);
     }
     function restore(record) {
+      dragtextCompatibility(record, false);
       if (!record.owned.size && !record.density) { return; }
       // Never mutate a newly ambiguous owner, including during restoration.
       if (!same(record.q, qualify(record.q.p, record.q.anchor))) {
@@ -495,6 +517,7 @@
           if (!blocked.has(root)) { blocked.set(root, new Set()); }
           record = { q: q, owned: new Map(), blocked: blocked.get(root), density: null }; records.set(root, record);
         }
+        dragtextCompatibility(record, fresh() && ready(q) && descriptor.dragtextDarkIdle);
         if (!ready(q)) {
           Array.from(record.owned.keys()).forEach(function (name) { releaseProperty(record, name); });
         } else if (fresh()) { apply(record, descriptor.colors); }
@@ -613,7 +636,7 @@
         if (descriptor && now() >= descriptor.deadline) { releaseAppearance(); }
         win.clearTimeout(pending.timeout); request = null;
         win.clearTimeout(renewal); win.clearTimeout(expiry);
-        descriptor = { colors: parsed.colors, density: parsed.density, deadline: start + 30000 };
+        descriptor = { dragtextDarkIdle: parsed.dragtextDarkIdle, colors: parsed.colors, density: parsed.density, deadline: start + 30000 };
         returning = false;
         renewal = win.setTimeout(renew, Math.max(0, start + 25000 - now()));
         expiry = win.setTimeout(function () {

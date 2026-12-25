@@ -34,7 +34,7 @@ final class Admin_Service {
 		if ( ! Publication_Policy::valid_token( $token ) || 'site_default' === $token ) { return false; }
 		list( $kind, $id ) = explode( ':', $token, 2 );
 		$ref = array( 'kind' => $kind, 'id' => $id );
-		if ( 'builtin' === $kind ) { $ref['version'] = Preset_Catalog::VERSION; }
+		if ( 'builtin' === $kind ) { $ref['version'] = ( new Preset_Catalog() )->current( $id )['data']['version']; }
 		return $ref;
 	}
 	/** Complete management catalog, including unpublished themes; never learner choices. */
@@ -52,7 +52,7 @@ final class Admin_Service {
 	public function submit( $input ) {
 		if ( ! self::allowed() ) { return $this->error( 'forbidden' ); }
 		if ( ! is_array( $input ) ) { return $this->error( 'malformed_submission' ); }
-		$ops = array( 'initialize', 'create', 'edit', 'duplicate', 'delete', 'default', 'visibility' );
+		$ops = array( 'create', 'edit', 'duplicate', 'delete', 'default', 'visibility' );
 		foreach ( array( 'pjh5pwp_op', 'source', 'revision', 'pjh5pwp_context', 'pjh5pwp_nonce' ) as $key ) {
 			if ( ! isset( $input[$key] ) || ! is_string( $input[$key] ) || strlen( $input[$key] ) > 256 ) { return $this->error( 'malformed_submission' ); }
 		}

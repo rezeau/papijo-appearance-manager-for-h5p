@@ -22,7 +22,7 @@ def audit(root, expected_version=None):
     paths = policy_paths(root, POLICY, zip_policy=True)
     existing = inventory(root)
     production = {p for p in existing if p.split('/')[0] in PRODUCTION_DIRS or ('/' not in p and p.endswith('.php'))}
-    require(production == {p for p in paths if p.split('/')[0] in PRODUCTION_DIRS or p == ENTRY},
+    require(production == {p for p in paths if p.split('/')[0] in PRODUCTION_DIRS or ('/' not in p and p.endswith('.php'))},
             'Unexpected or missing production file; ZIP policy review required')
     files = {name: read_file(root, name) for name in paths}
     metadata = validate_payload(files, expected_version)

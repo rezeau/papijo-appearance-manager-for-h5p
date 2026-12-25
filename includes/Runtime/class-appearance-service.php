@@ -43,6 +43,7 @@ final class Appearance_Service {
 				'id' => 'core' === $theme['kind'] ? null : $theme['id'],
 				'version' => 'builtin' === $theme['kind'] ? $theme['version'] : null ),
 			'color_declarations' => $css['data'],
+			'dragtext_dark_idle' => 'builtin' === $theme['kind'] && 'dark' === $theme['id'],
 			'density' => array( 'selection' => $density, 'preserve_native' => 'original' === $density ),
 		);
 	}

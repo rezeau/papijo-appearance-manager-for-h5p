@@ -18,6 +18,15 @@ final class Diagnostic_Notices {
 
 	public function __construct( Runtime_Policy $policy ) {
 		$this->policy = $policy;
+		add_filter( 'plugin_action_links_' . plugin_basename( PJH5PWP_FILE ), array( $this, 'action_links' ) );
+	}
+
+	/** Local eligibility only; never inspects storage or H5P availability. */
+	public function action_links( $links ) {
+		if ( ! current_user_can( 'manage_options' ) || is_multisite() ||
+			\Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return $links; }
+		$links['pjh5pwp_setup'] = '<a href="' . esc_url( admin_url( 'admin.php?page=' . Admin_Controller::SLUG ) ) . '">' . esc_html__( 'Appearance Manager — Setup & settings', 'papijo-appearance-manager-for-h5p' ) . '</a>';
+		return $links;
 	}
 
 	public function render() {
@@ -41,18 +50,7 @@ final class Diagnostic_Notices {
 			echo '<div class="notice notice-warning pjh5pwp-storage-environment"><p>' . esc_html( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::message() ) . '</p></div>';
 			return;
 		}
-		if ( ! $theme_page && ! is_multisite() ) {
-			// No storage probes on the activation landing page, including result URLs.
-			echo '<div class="notice notice-info is-dismissible pjh5pwp-storage-access"><p>' . esc_html__( 'For first installation, open Papijo Appearance Manager for H5P to check and set up State and Profile storage, then initialize the Theme library. Existing installations can check storage there; activation preserves saved settings.', 'papijo-appearance-manager-for-h5p' ) . '</p><p><a href="' . esc_url( menu_page_url( Admin_Controller::SLUG, false ) ) . '">' . esc_html__( 'Open appearance and storage setup', 'papijo-appearance-manager-for-h5p' ) . '</a></p></div>';
-			return;
-		}
-		if ( $theme_page ) {
-			// Inspect only; never initialize or migrate from an administrator notice.
-			if ( class_exists( 'wpdb', false ) && isset( $GLOBALS['wpdb'] ) && ! is_multisite() ) {
-				$storage = \Papijo\H5PThemerWordPress\Plugin::instance()->storage_installation()->status();
-				$this->storage_notice( $storage['state'] );
-			}
-		}
+
 	}
 
 	private function storage_notice( $state ) {
