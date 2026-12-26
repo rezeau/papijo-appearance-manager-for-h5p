@@ -4,7 +4,7 @@ Tags: h5p, accessibility, themes, customization
 Requires at least: 6.5
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 0.3.5
+Stable tag: 0.3.6
 License: GPL-3.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -74,9 +74,14 @@ No external appearance service is used. Appearance requests are sent to the same
 
 = Are settings deleted when the plugin is removed? =
 
-By default, database settings and browser-local preferences are retained. Administrators can explicitly enable deletion of Appearance Manager database data under Uninstallation before deleting the plugin. H5P content, libraries and results are unaffected. Browser-local preferences are not deleted.
+Deleting Appearance Manager through WordPress automatically removes its database data on supported database configurations. On unsupported configurations, WordPress can delete the plugin files, but database cleanup is skipped and existing data may remain. If eligibility cannot be verified or cleanup fails on a supported configuration, deletion is stopped. There is no separate cleanup preference. Deactivation, reactivation and ordinary updates preserve data. H5P content, libraries, results and WordPress users are unaffected. Browser-local preferences cannot be removed by server-side uninstallation. Cleanup may be partial if it fails; have the cause checked before explicitly retrying deletion. Back up before deleting.
 
 == Changelog ==
+
+= 0.3.6 =
+- Automatically remove Appearance Manager database data when deleting the plugin through WordPress on supported database configurations.
+- Remove the separate uninstallation cleanup preference; deactivation, reactivation and ordinary updates preserve data.
+- Permit file deletion on positively identified unsupported databases while skipping cleanup; stop deletion when eligibility is uncertain or supported cleanup fails.
 
 = 0.3.5 =
 - Improve built-in Dark colors and compatibility with official DragText activities.

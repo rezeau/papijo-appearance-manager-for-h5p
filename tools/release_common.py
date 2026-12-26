@@ -8,7 +8,7 @@ import stat
 
 SLUG = 'papijo-appearance-manager-for-h5p'
 ENTRY = SLUG + '.php'
-ZIP_POLICY_DIGEST = '25aef7da67aba4ed4c9184da676c5e6cde9a41bf8c7cf17a3cbf358ae8435538'
+ZIP_POLICY_DIGEST = '905ec602c71ac1eea1eeaa6e1c0480aa9ad62a9a925622434564208a25e6ac34'
 PRODUCTION_DIRS = {'includes', 'assets', 'presets', 'languages', 'licenses'}
 EXCLUDED_ROOTS = {'.local-acceptance', '.git', 'build', 'dist', 'release', 'releases',
                   'node_modules', 'vendor', '.idea', '.vscode'}
@@ -115,8 +115,8 @@ def policy_paths(root, policy, zip_policy=False):
     require(paths == sorted(paths), 'Policy ordering is not deterministic')
     require(len(paths) == len({p.casefold() for p in paths}), 'Duplicate/case-colliding policy entries')
     if zip_policy:
-        require(len(paths) == 107 and digest(('\n'.join(paths) + '\n').encode()) == ZIP_POLICY_DIGEST,
-                'Approved 107-file ZIP policy changed; deliberate policy review required')
+        require(len(paths) == 106 and digest(('\n'.join(paths) + '\n').encode()) == ZIP_POLICY_DIGEST,
+                'Approved 106-file ZIP policy changed; deliberate policy review required')
     return paths
 
 

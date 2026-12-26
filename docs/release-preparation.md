@@ -1,11 +1,10 @@
 # Proposed release and GitHub preparation
 
-Phase 7C current candidate: **Papijo Appearance Manager for H5P**, version **0.3.4**;
-distribution slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`.
-The slug is provisional pending WordPress.org reservation. Repository remains
-`rezeau/papijo-h5p-themer-wordpress`. Current source metadata is recorded in
-`docs/development-inputs.json`. Historical procedures, manifests and examples
-below retain their original identity. Local deterministic candidate packaging only is authorized; no deployment or publication.
+> Public documentation projection: machine paths, private evidence references, local host/profile identifiers and verification fingerprints are replaced with placeholders. Technical findings and original checkpoint claims are retained; historical operator commands are records, not current deployment instructions. The private development original is preserved. Use CONTRIBUTING.md for current commands.
+
+Current candidate: **Papijo Appearance Manager for H5P 0.3.6**, slug/text domain `papijo-appearance-manager-for-h5p`, entry `papijo-appearance-manager-for-h5p.php`. Repository: https://github.com/rezeau/papijo-appearance-manager-for-h5p. Reviewed source metadata is in `docs/development-inputs.json`; release notes are in [release-notes-0.3.6.md](release-notes-0.3.6.md). Local deterministic packaging only; no deployment or publication.
+
+Historical procedures below retain their original checkpoint claims.
 
 > G4 addendum: stable **0.2.0** is prepared locally from accepted 0.2.0-beta.1,
 > with metadata/documentation changes only. See [G4](stage-g4-release.md) and
@@ -232,6 +231,3 @@ archives are not substitutes for the dedicated plugin ZIP.
 
 No step here authorizes deployment, a version change, Git initialization or release
 creation now. A readiness/runtime correction requires separate production approval.
-
-
-> Public documentation projection: machine paths, private evidence references, local host/profile identifiers and verification fingerprints are replaced with placeholders. Technical findings and original checkpoint claims are retained; historical operator commands are records, not current deployment instructions. The private development original is preserved. Use CONTRIBUTING.md for current commands.

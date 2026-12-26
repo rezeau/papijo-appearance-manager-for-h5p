@@ -1,11 +1,11 @@
 # Papijo Appearance Manager for H5P
 
-Version **0.3.5** is prepared for public release after maintainer-reported upgrade, functional and compliance acceptance from published 0.3.4. Publication is pending approval. See [release notes](docs/release-notes-0.3.5.md).
+Version **0.3.6** is a local release candidate. Deployment and publication require separate approval. See [release notes](docs/release-notes-0.3.6.md).
 The plugin identity, directory, entry point and text domain remain `papijo-appearance-manager-for-h5p`.
 
-This update improves Dark Theme and official DragText compatibility, adds one explicit initialization action with safe partial setup recovery and clearer guidance, and offers optional database cleanup on uninstall. Cleanup remains disabled by default.
+This update replaces the optional uninstallation preference with automatic database cleanup on WordPress deletion. It also includes the 0.3.5 Dark Theme and official DragText corrections, single initialization action and improved setup guidance.
 
-An ordinary same-slug update from 0.3.4 needs no migration or reinitialization. Existing Themes, publication, defaults, permissions and preferences are retained. Activation stays inert. The Plugins screen provides **Appearance Manager — Setup & settings** without storage probes. Fresh installations use **Initialize Appearance Manager**; partial installations use **Complete initialization** when safe. See [installation and upgrade guidance](docs/installation.md).
+An ordinary same-slug update from 0.3.4 or 0.3.5 needs no migration or reinitialization. Existing Themes, publication, defaults, permissions and preferences are retained. Activation stays inert. The Plugins screen provides **Appearance Manager — Setup & settings** without storage probes. Fresh installations use **Initialize Appearance Manager**; partial installations use **Complete initialization** when safe. See [installation and upgrade guidance](docs/installation.md).
 
 Historical implementation notes follow; prior release artifacts and evidence remain unchanged.
 Phase 6B-2 adds shared local database eligibility checks: unsupported environments
@@ -77,7 +77,7 @@ and brief initial anonymous styling delay remain; no unrelated readiness fix is 
 See [installation](docs/installation.md), [appearance guide](docs/appearance-guide.md),
 [administration](docs/administration.md) and [0.3.1 release notes](docs/release-notes-0.3.1.md).
 Use the dedicated installer ZIP rather than a GitHub-generated source archive.
-Deactivation preserves plugin-owned data. Deletion preserves it by default; administrators can explicitly enable optional database cleanup in the Uninstallation section. See [uninstallation](docs/uninstallation.md) for safeguards and limitations.
+Deactivation, reactivation and ordinary updates preserve plugin-owned data. There is no cleanup preference. Deleting Appearance Manager through WordPress automatically removes its database data on supported database configurations. On unsupported configurations, WordPress can delete the plugin files, but database cleanup is skipped and existing data may remain. If eligibility cannot be verified or cleanup fails on a supported configuration, deletion is stopped. Cleanup can be partial on failure; correct the cause and explicitly retry after inspection. Browser-local preferences cannot be removed server-side. See [uninstallation](docs/uninstallation.md) for safeguards and limitations.
 
 Historical 0.3.0 acceptance: the maintainer reports all **13 Firefox acceptance tests and both interface refinement
 tests passed** on accepted 0.3.0-dev.1. These were user-performed tests; Codex did not

@@ -56,9 +56,9 @@
       "sha256": "ed3faa154fd7cf2cab76632457debf123cb3ef840f5603fdde7494d5cd2fa108"
     },
     {
-      "bytes": 13447,
+      "bytes": 12663,
       "path": "includes/Admin/class-admin-controller.php",
-      "sha256": "7c765c76d6f4b10cb2be4330c0d0bdb52e604de906f0b9380deabee4dd001fba"
+      "sha256": "2ba74be90b2df54ef8b762b4711e8eba34e65a337efcd804e1e130d24c4c864f"
     },
     {
       "bytes": 12568,
@@ -119,11 +119,6 @@
       "bytes": 7636,
       "path": "includes/Admin/class-transfer-view.php",
       "sha256": "a156f67b5750109a94a7c27bcfee91bec2a03b3cd18dc7374eaa6d1f96abafb8"
-    },
-    {
-      "bytes": 4442,
-      "path": "includes/Admin/class-uninstallation-preference.php",
-      "sha256": "eb5e7779c3841882ef997661a195c0938943c8ab04b9d2e10f8816ddbad9b195"
     },
     {
       "bytes": 6472,
@@ -311,9 +306,9 @@
       "sha256": "2d69a09fe8934ef2ba38b0c6b4d9ec8bc246935e155037afff6641f4699038d1"
     },
     {
-      "bytes": 2432,
+      "bytes": 5472,
       "path": "includes/Storage/class-database-eligibility.php",
-      "sha256": "f1e15a33439a37e30ee1d76d544c93fd00a83f693174eedf0711e98318bfdea5"
+      "sha256": "695358c7e808a3e018aaab80a45ed6878c4d844638df2394b9c8e6f32c28458a"
     },
     {
       "bytes": 4812,
@@ -431,14 +426,14 @@
       "sha256": "8aa3f7d83eb7e92887ef579a7b144d43e47023e8cb5eccbbb14f6fcb64e95aa6"
     },
     {
-      "bytes": 12170,
+      "bytes": 12111,
       "path": "includes/Uninstall/class-cleanup.php",
-      "sha256": "d07b18ea08d12de7cbf88a1ef60fea2cf2c821420330725f990c6eb0f0f29392"
+      "sha256": "200a8b28b65f24cddc6a67f3d5eb45d5e047ca9abe7910d20244677ef736074c"
     },
     {
-      "bytes": 1097,
+      "bytes": 1027,
       "path": "includes/administration.php",
-      "sha256": "49679360e4165f95a9ff09388ba7f59edd236d07ff20be059c7345806165c443"
+      "sha256": "2d72ba5e3091b747322f157fb39ebcc88156c6ca86df04443468c790d8c0e69b"
     },
     {
       "bytes": 6686,
@@ -513,7 +508,7 @@
     {
       "bytes": 4274,
       "path": "papijo-appearance-manager-for-h5p.php",
-      "sha256": "886ce42500c649c40bfe62726843b6460fa59c82ac973881b0ca8adf27ce8791"
+      "sha256": "fb883e8fdfe546bfd6616e2486c56481d6638fc188aa3169f02416f1d8f9e321"
     },
     {
       "bytes": 538,
@@ -526,20 +521,20 @@
       "sha256": "16195cd52281a34d2d59132fc2ddc69158ac5edcbf52f139b4c44fc951ead65a"
     },
     {
-      "bytes": 5057,
+      "bytes": 5808,
       "path": "readme.txt",
-      "sha256": "831fb59d81eeb87302af844bc7b34becca80a18b3dff08f41133df5fb40662b0"
+      "sha256": "73183dd983dfe4c6ff8cef51b9d59bbb4bba75acb8e5ef754f5c449e59606e48"
     },
     {
-      "bytes": 368,
+      "bytes": 412,
       "path": "uninstall.php",
-      "sha256": "8b1faa7b764abac540a9082b6b4753ef6e290af14e46bb71cdb4282c3a70654c"
+      "sha256": "99a3b96888126a93366fe27a18a6fff0af6915f7a5065321b322df3b8ef0ca14"
     }
   ],
   "format": 1,
-  "inputs_sha256": "eaa2d8cd9ae6772ecccdf7fc1b87f9b69f9c944db34fac2d035683fe046c8f39",
+  "inputs_sha256": "d5de1bcb01d9e200a212b663b55c0c7c746b04be6b0ba31d795fc47eb6151f53",
   "requires_php": "7.4",
   "requires_wordpress": "6.5",
   "slug": "papijo-appearance-manager-for-h5p",
-  "version": "0.3.5"
+  "version": "0.3.6"
 }

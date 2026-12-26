@@ -1,23 +1,25 @@
 {
-  "candidate_stage": "final-artifact-public-release-preparation",
-  "complete_plugin_check": {
-    "evidence": "Maintainer-reported final WordPress Plugin Check on installed RC2 candidate",
-    "result": "Checks complete. No errors found."
-  },
+  "candidate_stage": "accepted-candidate-public-source-preparation",
+  "complete_plugin_check": "Maintainer-reported: Checks complete. No errors found.",
   "database_migration_required": false,
   "deployment_approved": false,
   "format": 1,
-  "inputs_sha256": "eaa2d8cd9ae6772ecccdf7fc1b87f9b69f9c944db34fac2d035683fe046c8f39",
-  "installer_bytes": 200010,
-  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.5.zip",
-  "installer_files": 107,
-  "installer_path": "build/rc2-0.3.5/installer/papijo-appearance-manager-for-h5p-0.3.5.zip",
-  "installer_sha256": "803b8c179a68a6825e2bc33419e9ee2532dc50c684e439215ff5f1eee2be0360",
-  "manual_upgrade_acceptance": "Maintainer reports all manual upgrade, functional and compliance acceptance stages passed.",
+  "inputs_sha256": "d5de1bcb01d9e200a212b663b55c0c7c746b04be6b0ba31d795fc47eb6151f53",
+  "installer_bytes": 199083,
+  "installer_filename": "papijo-appearance-manager-for-h5p-0.3.6.zip",
+  "installer_files": 106,
+  "installer_path": "build/rc-0.3.6/installer/papijo-appearance-manager-for-h5p-0.3.6.zip",
+  "installer_sha256": "e462653efb7fb384a4f18868c772023de59dc32da585db3e92f6a6067675e0d7",
+  "manual_acceptance": "Maintainer-reported: RC1 all seven functional checks PASS; prior U2E MySQL integrity independently verified",
+  "playground_h5p_limitation": "H5P content installation unsuccessful; cause not investigated; functional H5P appearance management under SQLite unsupported",
   "public_release": false,
   "publication_approved": false,
   "reinitialization_required": false,
   "reproducible": true,
-  "upgrade_from": "0.3.4",
-  "version": "0.3.5"
+  "unsupported_database_live_acceptance": "Maintainer-reported: RC2 all nine minimal Playground SQLite lifecycle checks PASS, including activation without timeout and standard WordPress deletion",
+  "upgrade_from": [
+    "0.3.4",
+    "0.3.5"
+  ],
+  "version": "0.3.6"
 }

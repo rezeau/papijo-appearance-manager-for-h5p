@@ -1,8 +1,8 @@
-# Installation and updates — 0.3.5 release candidate
+# Installation and updates — 0.3.6 release candidate
 
 Use single-site WordPress 6.5+, PHP 7.4+, standard MySQL/MariaDB wpdb with mysqli and nonpersistent connections. The owned State and Profile tables require InnoDB. Database drop-ins/routing, SQLite and multisite remain unsupported. The official supported H5P integration requires Core API exactly 1.28. Storage setup can be performed without H5P, but H5P-specific functionality remains unavailable until its dependency checks pass.
 
-## Upgrade from published 0.3.4
+## Upgrade from 0.3.4 or 0.3.5
 
 1. Back up files and database; record Theme defaults/publication, role permissions, authenticated preferences and anonymous settings.
 2. After separate approval, install the candidate as an ordinary update of `papijo-appearance-manager-for-h5p` using WordPress's existing-plugin replacement flow. Keep the same directory and entry point. Do not uninstall or delete the plugin first.
@@ -15,6 +15,8 @@ Open the plugin-row **Appearance Manager — Setup & settings** link, or its exi
 
 ## Uninstallation
 
-Database data is retained by default. Administrators can explicitly enable cleanup under Uninstallation before deleting the plugin. That choice removes only allowlisted Appearance Manager database data; H5P content, libraries, results and browser-local preferences are unaffected. Deactivation and ordinary updates preserve data regardless of the preference.
+There is no cleanup preference or plugin-specific confirmation. Deactivation, reactivation and ordinary updates preserve all data. H5P content, libraries, results, WordPress users and browser-local preferences are unaffected. Deleting Appearance Manager through WordPress automatically removes its database data on supported database configurations. On unsupported configurations, WordPress can delete the plugin files, but database cleanup is skipped and existing data may remain. If eligibility cannot be verified or cleanup fails on a supported configuration, deletion is stopped.
 
-See [0.3.5 release notes](release-notes-0.3.5.md) for risks and qualification. Historical identity-transition details remain in the phase documents; no automatic legacy migration is provided.
+Browser-local preferences cannot be removed server-side. A failed cleanup may be partial; inspect the result and correct the cause before explicitly retrying deletion. Back up before deleting.
+
+See [0.3.6 release notes](release-notes-0.3.6.md) and the historical [0.3.5 release notes](release-notes-0.3.5.md) for risks and qualification. Historical identity-transition details remain in the phase documents; no automatic legacy migration is provided.

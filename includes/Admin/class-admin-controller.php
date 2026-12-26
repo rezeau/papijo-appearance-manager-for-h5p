@@ -13,7 +13,6 @@ final class Admin_Controller {
 	private $errors = array();
 	private $role_result = '';
 	private $anonymous_result = '';
-	private $uninstallation_result = '';
 	private $roles;
 	private $transfers;
 	private $download;
@@ -54,9 +53,7 @@ final class Admin_Controller {
 			if ($feedback) { $args['pjh5pwp_setup_component']=$feedback['component']; $args['pjh5pwp_setup_code']=$feedback['code']; }
 			wp_safe_redirect(add_query_arg($args, admin_url('admin.php?page='.self::SLUG)),303); exit;
 		}
-		if ($op === 'uninstallation_preference') {
-			$this->uninstallation_result = (new Uninstallation_Preference())->submit($this->posted); return;
-		}
+
 		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) { return; }
 		if(is_string($op) && in_array($op,array('export','import_preview','import_commit'),true)) {
 			$this->transfer_view='export'===$op?'overview':'import';
@@ -101,9 +98,7 @@ final class Admin_Controller {
 	public function render() {
 		if(!Admin_Service::allowed()) { wp_die(esc_html(Admin_Messages::text('forbidden')),'',array('response'=>403)); return; }
 		if ( \Papijo\H5PThemerWordPress\Storage\Database_Eligibility::reason() !== '' ) {
-			$html = (new Uninstallation_Preference())->render($this->url(),$this->uninstallation_result);
-			// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Uninstallation_Preference::render escapes text, form URL, nonce and attributes while composing trusted form HTML.
-			echo $html; return;
+			return;
 		}
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only navigation: string is unslashed, then checked against the exact view allowlist below; never authorizes writes.
 		$view=isset($_GET['pjh5pwp_view']) && is_string($_GET['pjh5pwp_view'])?wp_unslash($_GET['pjh5pwp_view']):'overview';
@@ -154,9 +149,7 @@ final class Admin_Controller {
             $html=(new \Papijo\H5PThemerWordPress\Anonymous\Permission())->render($this->url(),$this->anonymous_result);
             // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Permission::render escapes translated text, the action URL and nonce; remaining form markup is fixed.
             echo $html;
-            $html=(new Uninstallation_Preference())->render($this->url(),$this->uninstallation_result);
-            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Uninstallation_Preference escapes translated strings, URL and nonce in fixed form markup.
-            echo $html;
+
         }
 	}
 	public function assets( $hook ) {

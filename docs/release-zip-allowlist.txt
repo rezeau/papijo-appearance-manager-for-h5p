@@ -22,7 +22,6 @@ includes/Admin/class-transfer-admin.php
 includes/Admin/class-transfer-download.php
 includes/Admin/class-transfer-upload.php
 includes/Admin/class-transfer-view.php
-includes/Admin/class-uninstallation-preference.php
 includes/Anonymous/class-appearance-endpoint.php
 includes/Anonymous/class-permission.php
 includes/Anonymous/class-player-grants.php

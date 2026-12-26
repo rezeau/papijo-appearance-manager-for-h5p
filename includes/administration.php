@@ -7,7 +7,6 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 require_once __DIR__ . '/roles.php';
 require_once __DIR__ . '/Anonymous/class-permission.php';
-require_once __DIR__ . '/Admin/class-uninstallation-preference.php';
 require_once __DIR__ . '/Admin/class-admin-service.php';
 require_once __DIR__ . '/Admin/class-admin-messages.php';
 require_once __DIR__ . '/theme-export.php';

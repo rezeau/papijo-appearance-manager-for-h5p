@@ -11,7 +11,7 @@ use Papijo\H5PThemerWordPress\Storage\Database_Eligibility;
 use Papijo\H5PThemerWordPress\Storage\WordPress_Connections;
 
 final class Cleanup {
-    const CONSENT = 'pjh5pwp_delete_data_on_uninstall';
+    const LEGACY_CLEANUP_OPTION = 'pjh5pwp_delete_data_on_uninstall';
     const OPTIONS = array('pjh5pwp_theme_library', 'pjh5pwp_role_permissions', 'pjh5pwp_allow_anonymous_appearance');
     const META = array('pjh5pwp_allow_theme', 'pjh5pwp_allow_density', 'pjh5pwp_theme', 'pjh5pwp_density');
     const LEGACY = array('papijo-h5p-themer-wordpress/papijo-h5p-themer-wordpress.php', 'papijo-h5p-themer/papijo-h5p-themer.php');
@@ -82,9 +82,10 @@ final class Cleanup {
         }
     }
     public function run() {
-        // A missing, filtered, malformed or unreadable preference never authorizes erasure.
-        try { if (get_option(self::CONSENT, false) !== '1') { return; } }
-        catch (\Throwable $error) { return; }
+        $eligibility = Database_Eligibility::assess();
+        // Unsupported means cleanup is intentionally skipped, not that stored data is absent.
+        if ($eligibility['status'] === 'unsupported') { return; }
+        if ($eligibility['status'] !== 'supported') { $this->fail(); }
         Database_Eligibility::require_supported();
         global $wpdb;
         $prefix = $this->identifier($wpdb->prefix);
@@ -104,8 +105,6 @@ final class Cleanup {
             $this->structure($options, array('option_id'=>array('bigint unsigned','NO','auto_increment'),'option_name'=>array('varchar','NO',''),'option_value'=>array('longtext','NO',''),'autoload'=>array('varchar','NO','')), array('PRIMARY'=>array('option_id','0'),'option_name'=>array('option_name','0'),'autoload'=>array('autoload','1')), false);
             // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key, WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- These arrays describe required columns/indexes for SHOW metadata verification, not a WordPress metadata-query filter. Exact-key orphan cleanup remains separate.
             $this->structure($meta, array('umeta_id'=>array('bigint unsigned','NO','auto_increment'),'user_id'=>array('bigint unsigned','NO',''),'meta_key'=>array('varchar','YES',''),'meta_value'=>array('longtext','YES','')), array('PRIMARY'=>array('umeta_id','0'),'user_id'=>array('user_id','1'),'meta_key'=>array('meta_key','1')), false);
-            $consent = $this->option($options, self::CONSENT);
-            if (count($consent) !== 1 || $consent[0]['option_value'] !== '1') { return; }
             $active = $this->option($options, 'active_plugins');
             if (count($active) !== 1) { $this->fail(); }
             $plugins = @unserialize($active[0]['option_value'], array('allowed_classes'=>false));
@@ -131,21 +130,21 @@ final class Cleanup {
             $this->absent($options,'option_name',self::OPTIONS);
             foreach (array_keys($users) as $id) { wp_cache_delete($id,'user_meta'); }
             foreach (array_merge(self::OPTIONS,array('alloptions','notoptions')) as $key) { wp_cache_delete($key,'options'); }
-            $this->write($this->db->prepare("DELETE FROM `$options` WHERE BINARY option_name = %s AND BINARY option_value = %s",self::CONSENT,'1'));
-            $this->absent($options,'option_name',array(self::CONSENT));
-            foreach (array(self::CONSENT,'alloptions','notoptions') as $key) { wp_cache_delete($key,'options'); }
+            $this->write($this->db->prepare("DELETE FROM `$options` WHERE BINARY option_name = %s",self::LEGACY_CLEANUP_OPTION));
+            $this->absent($options,'option_name',array(self::LEGACY_CLEANUP_OPTION));
+            foreach (array(self::LEGACY_CLEANUP_OPTION,'alloptions','notoptions') as $key) { wp_cache_delete($key,'options'); }
         } finally {
             try {
                 // Invalidate even after a partially completed or uncertain operation.
                 if ($started) {
                     foreach (array_keys($users) as $id) { wp_cache_delete($id,'user_meta'); }
-                    foreach (array_merge(self::OPTIONS,array(self::CONSENT,'alloptions','notoptions')) as $key) { wp_cache_delete($key,'options'); }
+                    foreach (array_merge(self::OPTIONS,array(self::LEGACY_CLEANUP_OPTION,'alloptions','notoptions')) as $key) { wp_cache_delete($key,'options'); }
                 }
             } finally { $this->db->close(); }
         }
     }
     public static function abort() {
-        $message = __('Appearance Manager cleanup was not completed. Plugin deletion has been stopped. Some data may already have been removed. Correct the database or compatibility problem and explicitly retry deletion; the cleanup preference is retained wherever possible.', 'papijo-appearance-manager-for-h5p');
+        $message = __('Appearance Manager cleanup was not completed. Plugin deletion has been stopped. Some data may already have been removed. Please ask your hosting provider or site administrator to check the database requirements and then retry deletion.', 'papijo-appearance-manager-for-h5p');
         // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Core deletion entry points already verified their nonce and delete_plugins capability; this reads only the failure-response format selector.
         $action = isset($_REQUEST['action']) && is_string($_REQUEST['action']) ? sanitize_text_field(wp_unslash($_REQUEST['action'])) : '';
         if (wp_doing_ajax() && $action === 'delete-plugin') {

@@ -5,11 +5,12 @@ error_reporting(E_ALL);
 set_error_handler(static function($n,$m,$f,$l){throw new ErrorException($m,0,$n,$f,$l);});
 define('ABSPATH', __DIR__ . '/'); define('WP_CONTENT_DIR',__DIR__);
 foreach (array('DB_USER'=>'test','DB_PASSWORD'=>'','DB_NAME'=>'fixture','DB_HOST'=>'localhost') as $k=>$v) { define($k,$v); }
-class wpdb { public $prefix='wp_'; public $options='wp_options'; public $usermeta='wp_usermeta'; }
+class wpdb { public $is_mysql=true; public $prefix='wp_'; public $options='wp_options'; public $usermeta='wp_usermeta'; }
+class Unsupported_DB extends wpdb {}
 $wpdb=new wpdb();
 function is_multisite(){return $GLOBALS['multi'] ?? false;}
 function get_current_blog_id(){return 1;}
-function get_option($key,$default=false){if($GLOBALS['unreadable']??false){throw new RuntimeException();}return $GLOBALS['consent']??$default;}
+function get_option($key,$default=false){if($key==='uninstall_plugins'){return array();}throw new RuntimeException('Cleanup must not read an Options API consent gate');}
 function wp_cache_delete($key,$group){$GLOBALS['cache'][]=array($key,$group);return false; /* A miss is normal. */}
 function __($s,$d=null){return $s;}
 function esc_html($s){return htmlspecialchars($s,ENT_QUOTES);}
@@ -31,7 +32,7 @@ class Fixture {
             'wp_pjh5pwp_state'=>array('record_id'=>'bigint unsigned','state_key'=>'varbinary(32)','schema_version'=>'int unsigned','revision'=>'bigint unsigned','payload'=>'longblob'),
             'wp_options'=>array('option_id'=>'bigint unsigned','option_name'=>'varchar(191)','option_value'=>'longtext','autoload'=>'varchar(20)'),
             'wp_usermeta'=>array('umeta_id'=>'bigint unsigned','user_id'=>'bigint unsigned','meta_key'=>'varchar(255)','meta_value'=>'longtext'));
-        $this->options=array_fill_keys(Cleanup::OPTIONS,'malformed legacy payload');$this->options[Cleanup::CONSENT]='1';$this->options['active_plugins']=serialize(array('foreign/plugin.php'));$this->options['foreign']='sentinel';
+        $this->options=array_fill_keys(Cleanup::OPTIONS,'malformed legacy payload');$this->options[Cleanup::LEGACY_CLEANUP_OPTION]='1';$this->options['active_plugins']=serialize(array('foreign/plugin.php'));$this->options['foreign']='sentinel';
         $this->meta=array_fill_keys(Cleanup::META,'orphan sentinel');$this->meta['foreign']='sentinel';
     }
     public function session_token(){return $this->session;}
@@ -71,17 +72,19 @@ class Fixture {
 $checks=0;
 function check($ok,$msg){global $checks;++$checks;if(!$ok){throw new RuntimeException($msg);}}
 function run_fixture($db){$db->session=new stdClass();(new Cleanup(static function()use($db){return array($db);}))->run();}
-foreach(array(null,'0',false,true,1,'yes',array('1')) as $value){$consent=$value;$db=new Fixture();run_fixture($db);check(!$db->log,'Default/malformed preserve');}
-$consent='1';$unreadable=true;$db=new Fixture();run_fixture($db);check(!$db->log,'Unreadable preserve');$unreadable=false;
-$db=new Fixture();$db->options[Cleanup::CONSENT]='01';run_fixture($db);check(!$db->log,'Raw consent must also be exact');
-$db=new Fixture();$db->options['pjh5pwp_theme_library_extra']='keep';$db->meta['pjh5pwp_theme_extra']='keep';run_fixture($db);check(isset($db->options['pjh5pwp_theme_library_extra'],$db->meta['pjh5pwp_theme_extra']),'Similar keys preserved');
+foreach(array(null,'0','1','01','yes','b:0;','a:0:{}') as $value){$db=new Fixture();if($value===null){unset($db->options[Cleanup::LEGACY_CLEANUP_OPTION]);}else{$db->options[Cleanup::LEGACY_CLEANUP_OPTION]=$value;}run_fixture($db);check(!isset($db->tables['wp_pjh5pwp_state'])&&!isset($db->tables['wp_pjh5pwp_profiles']),'Automatic cleanup for every obsolete preference value');check(!isset($db->options[Cleanup::LEGACY_CLEANUP_OPTION]),'Obsolete option removed regardless of value');}
+$db=new Fixture();$db->options['pjh5pwp_theme_library_extra']='keep';$db->meta['pjh5pwp_theme_extra']='keep';$db->meta['PJH5PWP_THEME']='keep';$db->options['PJH5PWP_DELETE_DATA_ON_UNINSTALL']='keep';run_fixture($db);check(isset($db->options['pjh5pwp_theme_library_extra'],$db->meta['pjh5pwp_theme_extra'],$db->meta['PJH5PWP_THEME'],$db->options['PJH5PWP_DELETE_DATA_ON_UNINSTALL']),'Similar keys preserved');
 foreach(array('full','none','profile','state','legacy') as $kind){
     $db=new Fixture();if(in_array($kind,array('none','legacy','state'),true)){unset($db->tables['wp_pjh5pwp_profiles']);}if(in_array($kind,array('none','legacy','profile'),true)){unset($db->tables['wp_pjh5pwp_state']);}
-    if($kind==='none'){$db->options=array(Cleanup::CONSENT=>'1','active_plugins'=>serialize(array()),'foreign'=>'sentinel');$db->meta=array('foreign'=>'sentinel');}
-    run_fixture($db);check(!isset($db->options[Cleanup::CONSENT]),'Consent removed last');check($db->options['foreign']==='sentinel'&&$db->meta===array('foreign'=>'sentinel'),'Unrelated data preserved');check(strpos(end($db->log),Cleanup::CONSENT)!==false,'Last mutation consent');
+    if($kind==='none'){$db->options=array(Cleanup::LEGACY_CLEANUP_OPTION=>'1','active_plugins'=>serialize(array()),'foreign'=>'sentinel');$db->meta=array('foreign'=>'sentinel');}
+    run_fixture($db);check(!isset($db->options[Cleanup::LEGACY_CLEANUP_OPTION]),'Legacy option removed last');check($db->options['foreign']==='sentinel'&&$db->meta===array('foreign'=>'sentinel'),'Unrelated data preserved');check(strpos(end($db->log),Cleanup::LEGACY_CLEANUP_OPTION)!==false,'Legacy target deleted last');
 }
-foreach(array('engine','trigger','fk','schema','legacy','multisite') as $unsafe){$db=new Fixture();$db->unsafe=$unsafe;if($unsafe==='schema'){$db->tables['wp_pjh5pwp_state']['foreign']='text';}if($unsafe==='legacy'){$db->options['active_plugins']=serialize(Cleanup::LEGACY);} $multi=$unsafe==='multisite';try{run_fixture($db);check(false,'Must refuse');}catch(RuntimeException $e){check(!$db->log,'Preflight refusal without writes');}$multi=false;}
-foreach(array(false,true) as $unknown){foreach(range(1,10) as $step){$db=new Fixture();$db->fail=$step;$db->uncertain=$unknown;try{run_fixture($db);check(false,'Must stop');}catch(RuntimeException $e){check($db->writes===$step,'No later operation');check(isset($db->options[Cleanup::CONSENT])||$step===10,'Consent retained until final operation');}$db->fail=0;run_fixture($db);check(!isset($db->options[Cleanup::CONSENT]),'Explicit retry completes');}}
+foreach(array('engine','trigger','fk','schema','legacy') as $unsafe){$db=new Fixture();$db->unsafe=$unsafe;if($unsafe==='schema'){$db->tables['wp_pjh5pwp_state']['foreign']='text';}if($unsafe==='legacy'){$db->options['active_plugins']=serialize(Cleanup::LEGACY);} $multi=$unsafe==='multisite';try{run_fixture($db);check(false,'Must refuse');}catch(RuntimeException $e){check(!$db->log,'Preflight refusal without writes');}$multi=false;}
+foreach(array(false,true) as $unknown){foreach(range(1,10) as $step){$db=new Fixture();$db->fail=$step;$db->uncertain=$unknown;try{run_fixture($db);check(false,'Must stop');}catch(RuntimeException $e){check($db->writes===$step,'No later operation');}$db->fail=0;unset($db->options[Cleanup::LEGACY_CLEANUP_OPTION]);run_fixture($db);check(!isset($db->options[Cleanup::LEGACY_CLEANUP_OPTION]),'Explicit retry completes');}}
+foreach(array('routing','sqlite-adapter','substituted','multisite') as $environment){foreach(array(false,true) as $hasData){$db=new Fixture();if(!$hasData){unset($db->tables['wp_pjh5pwp_state'],$db->tables['wp_pjh5pwp_profiles']);$db->options=array('active_plugins'=>serialize(array()),'foreign'=>'sentinel');$db->meta=array('foreign'=>'sentinel');}$oldWpdb=$GLOBALS['wpdb'];if($environment==='routing'){$GLOBALS['db_servers']=array('unsupported');}elseif($environment==='sqlite-adapter'){$GLOBALS['wpdb']->is_mysql=false;}elseif($environment==='multisite'){$GLOBALS['multi']=true;}else{$GLOBALS['wpdb']=new Unsupported_DB();}$priorTables=$db->tables;$priorOptions=$db->options;$priorMeta=$db->meta;$called=false;try{(new Cleanup(static function()use(&$called,$db){$called=true;return array($db);}))->run();check(!$called&&!$db->log&&$db->tables===$priorTables&&$db->options===$priorOptions&&$db->meta===$priorMeta,'Unsupported skips all database operations, whether data exists or not');}catch(RuntimeException $e){throw $e;}$GLOBALS['multi']=false;$GLOBALS['db_servers']=array();$GLOBALS['wpdb']=$oldWpdb;$GLOBALS['wpdb']->is_mysql=true;}}
+$savedWpdb=$GLOBALS['wpdb'];$GLOBALS['wpdb']=null;$called=false;
+try{(new Cleanup(static function()use(&$called){$called=true;throw new RuntimeException('Unexpected factory');}))->run();check(false,'Uncertain blocks deletion');}catch(RuntimeException $e){check(!$called&&$e->getMessage()==='appearance_cleanup_incomplete','Uncertain fails closed before connecting');}$GLOBALS['wpdb']=$savedWpdb;
+$called=false;try{(new Cleanup(static function()use(&$called){$called=true;throw new RuntimeException('supported_connection_failure');}))->run();check(false,'Operational failure must not skip');}catch(RuntimeException $e){check($called&&$e->getMessage()==='supported_connection_failure','Supported connection failures propagate unchanged');}
 echo "Cleanup fixtures: $checks assertions passed; no database.\n";
 
 // Execute the actual local WordPress functions, with filesystem and request doubles.
@@ -128,7 +131,7 @@ extract_function($core.'/wp-admin/includes/plugin.php','uninstall_plugin');
 extract_function($core.'/wp-admin/includes/plugin.php','delete_plugins');
 extract_function($core.'/wp-admin/includes/ajax-actions.php','wp_ajax_delete_plugin');
 // Force eligibility refusal: entry point must terminate before actual core reaches delete().
-$multi=true;$consent='1';
+$multi=false;$wpdb=null; // Uncertain context must stop core deletion, unlike positively unsupported.
 foreach(array(($argv[2]??'html')==='ajax') as $ajax){$_REQUEST['action']='delete-plugin';$_POST['slug']='appearance-manager';$_POST['plugin']=$plugin_file;try{if($ajax){wp_ajax_delete_plugin();}else{delete_plugins(array($plugin_file));}check(false,'Must terminate');}catch(Terminated $e){check(!$wp_filesystem->deleted,'Actual core never deletes files');check($ajax?isset($failure['errorMessage']):strpos($failure,'Plugin deletion has been stopped')!==false,'Clear failure response');}
 }
 echo "Actual WordPress uninstall/delete failure propagation: passed.\n";

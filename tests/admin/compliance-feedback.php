@@ -14,7 +14,7 @@ check(strpos($html,'&quot;')!==false && strpos($html,'setup_nonce')!==false && s
 
 $oldDb=$GLOBALS['wpdb'];$GLOBALS['wpdb']=new stdClass();
 $controller=new \Papijo\H5PThemerWordPress\Admin\Admin_Controller(static function(){throw new RuntimeException('Unexpected storage access');});
-ob_start();$controller->render();$fallback=ob_get_clean();check(strpos($fallback,'uninstallation_nonce')!==false && strpos($fallback,'<form')!==false,'Unsupported environment retains trusted escaped uninstall form');$GLOBALS['wpdb']=$oldDb;
+ob_start();$controller->render();$fallback=ob_get_clean();check($fallback==='','Unsupported page has no obsolete cleanup preference UI');$GLOBALS['wpdb']=$oldDb;
 $service=new class {public $reads=0;function status(){++$this->reads;return array('state'=>'ready','errors'=>array(),'outcome'=>'not_attempted');}function ensure_installed(){throw new RuntimeException('Unexpected install');}function initialize(){throw new RuntimeException('Unexpected seed');}};
 $setup=new \Papijo\H5PThemerWordPress\Admin\Initialization($service,$service,$service);
 $form=array('pjh5pwp_op'=>'initialize_appearance','setup_nonce'=>wp_create_nonce(\Papijo\H5PThemerWordPress\Admin\Initialization_Panel::NONCE),'setup_complete'=>'1');
